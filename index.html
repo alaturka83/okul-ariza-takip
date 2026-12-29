@@ -184,10 +184,29 @@
         const RECORDS_COLLECTION = 'ariza_kayitlari';
 
         // ============================================================
-        // NTFY AYARLARI (bildirim sistemi) — telefonunuzda "ntfy"
-        // uygulamasıyla bu konuya (topic) abone olun.
+        // BİLDİRİM ARACISI: ntfy.sh 16.12.2026'dan beri web sayfalarından
+        // doğrudan gönderimi engelliyor. Haber önce Google Apps Script'e
+        // (Kod.gs) gider, oradan ntfy'a iletilir. Konu adları Kod.gs'dedir.
+        // Script'i yayınlayınca /exec ile biten adresi aşağıya yapıştırın.
         // ============================================================
-        const NTFY_TOPIC = 'okul-ariza-takip';
+        const BILDIRIM_ARACI_URL = 'https://script.google.com/macros/s/AKfycbzOIg-rbYAkTeEJm3Q8kGEU84aVwXSJkWX92Tk1GMj5GfVIfrvDsdiEsEKvTBU78Gcm6g/exec';
+
+        function bildirimGonder(mesaj) {
+            if (!BILDIRIM_ARACI_URL.startsWith('https://')) {
+                console.error('Bildirim gönderilmedi: BILDIRIM_ARACI_URL ayarlanmamış.');
+                return;
+            }
+            // text/plain: Apps Script CORS ön kontrolünü (preflight) desteklemez.
+            fetch(BILDIRIM_ARACI_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ uygulama: 'ariza', mesaj }),
+                keepalive: true
+            })
+                .then(r => r.json())
+                .then(s => { if (!s.ok) console.error('Bildirim iletilemedi:', s.hata); })
+                .catch(err => console.error('Bildirim aracısına ulaşılamadı:', err));
+        }
 
         function sendNtfyNotification(record) {
             try {
@@ -198,18 +217,8 @@
                     `Bildiren: ${record.reporterName}\n` +
                     `Fotoğraf: ${photoCount} adet\n` +
                     `Not: ${record.notes || '-'}`;
-                // NOT: rezervasyon sisteminde anlık düşen, çalıştığı kanıtlanmış birebir
-                // aynı yöntem — konu adı URL'de, başlık/öncelik HTTP başlığında (JSON
-                // gövde değil). Başlıkta Türkçe karakter (ı, ş, ğ) KULLANMIYORUZ çünkü
-                // tarayıcının fetch() API'si HTTP başlık değerlerinde yalnızca Latin-1
-                // karakterlere izin verir; Türkçe karakter koyarsak istek tarayıcı
-                // tarafından sessizce reddedilir/gecikir.
-                fetch('https://ntfy.sh/' + NTFY_TOPIC, {
-                    method: 'POST',
-                    body: message,
-                    headers: { 'Title': 'Yeni Ariza Talebi', 'Priority': 'default', 'Tags': 'rotating_light' }
-                }).catch(() => {});
-            } catch (e) {}
+                bildirimGonder(message);
+            } catch (e) { console.error('Bildirim hazırlanamadı:', e); }
         }
 
         // ---- Basit ikonlar (lucide-react olmadan, saf SVG) ----
