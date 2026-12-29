@@ -333,7 +333,7 @@ const FIREBASE_CONFIG = {
 };
 const KAYITLAR = 'ariza_kayitlari';
 const AYARLAR = 'ayarlar';
-const DEFAULT_ADMIN_PIN = '130513'; // yalnızca ayarlar/genel belgesinde şifre yoksa geçerli
+const OZETLER = 'ariza_ozet'; // isim, açıklama ve fotoğraf içermeyen herkese açık özet
 // Haber önce Google Apps Script'e (Kod.gs), oradan Telegram/ntfy'a gider.
 const BILDIRIM_ARACI_URL = 'https://script.google.com/macros/s/AKfycbzOIg-rbYAkTeEJm3Q8kGEU84aVwXSJkWX92Tk1GMj5GfVIfrvDsdiEsEKvTBU78Gcm6g/exec';
 
@@ -378,6 +378,20 @@ const DURUM_BILGI = {
 };
 const durumu = r => r.status || TAMAM;
 const acikMi = r => durumu(r) !== TAMAM;
+
+// ---------- Bağlantılar ----------
+// Öğretmen anonim, yönetici e-posta/şifre ile girer. İki ayrı bağlantı olduğu için
+// yönetici girip çıkınca o cihazdaki "Taleplerim" listesi kaybolmaz.
+const ogretmenApp = () => firebase.app();
+const yoneticiApp = () => firebase.app('yonetici');
+function uygulamalariBaslat() {
+  if (firebase.apps.length) return;
+  [undefined, 'yonetici'].forEach(ad => {
+    const a = ad ? firebase.initializeApp(FIREBASE_CONFIG, ad) : firebase.initializeApp(FIREBASE_CONFIG);
+    // Okul ağı Firestore akışını keserse otomatik olarak long-polling'e düşer
+    try { a.firestore().settings({ experimentalAutoDetectLongPolling: true, useFetchStreams: false, merge: true }); } catch (e) { console.warn(e); }
+  });
+}
 
 // ---------- Yardımcılar ----------
 const iki = n => String(n).padStart(2, '0');
@@ -454,9 +468,28 @@ function bildirimGonder(r) {
 
 // Takip numarasını ve kaydı TEK işlemde yazar: iki kişi aynı anda gönderse de
 // numara çakışmaz, aynı form iki kez gönderilse de ikinci kayıt oluşmaz.
-async function kayitEkle(kimlik, veri) {
+// Özet: takip no araması ve mükerrer uyarısı için; kişisel bilgi içermez.
+const ozetYap = r => ({
+  takipNo: r.takipNo || '', category: r.category || '', branch: r.branch || '', actionType: r.actionType || '', status: durumu(r),
+  date: r.date || '', timestamp: r.timestamp || 0, guncellemeZamani: r.guncellemeZamani || null, cozulmeZamani: r.cozulmeZamani || null
+});
+// Yönetici girince eksik özetleri tamamlar ve eski sürümden kalan düz metin şifreyi siler
+async function eskiVeriyiTasi(kayitlar) {
+  const db = yoneticiApp().firestore();
+  const ayar = await db.collection(AYARLAR).doc('genel').get();
+  if (ayar.exists && 'adminPassword' in ayar.data()) await ayar.ref.update({ adminPassword: firebase.firestore.FieldValue.delete() });
+  const var_ = {};
+  (await db.collection(OZETLER).get()).forEach(d => { var_[d.id] = d.data(); });
+  const yaz = kayitlar.filter(r => (acikMi(r) || r.takipNo) && (!var_[r.id] || var_[r.id].status !== durumu(r)));
+  for (let i = 0; i < yaz.length; i += 400) {
+    const b = db.batch();
+    yaz.slice(i, i + 400).forEach(r => b.set(db.collection(OZETLER).doc(r.id), ozetYap(r)));
+    await b.commit();
+  }
+}
+
+async function kayitEkle(db, kimlik, veri) {
   if (!navigator.onLine) throw { code: 'unavailable' };
-  const db = firebase.firestore();
   const kayitRef = db.collection(KAYITLAR).doc(kimlik);
   const sayacRef = db.collection(AYARLAR).doc('sayac');
   const yil = String(new Date().getFullYear());
@@ -468,6 +501,7 @@ async function kayitEkle(kimlik, veri) {
     const kayit = { ...veri, takipNo: yil + '-' + String(sira).padStart(4, '0') };
     t.set(sayacRef, { [yil]: sira }, { merge: true });
     t.set(kayitRef, kayit);
+    t.set(db.collection(OZETLER).doc(kimlik), ozetYap(kayit));
     return { ...kayit, id: kimlik };
   });
 }
@@ -605,7 +639,7 @@ function ArizaFormu({ yonetici, user, kayitlar, bitti, takibeAl }) {
   const benzerBul = async () => {
     if (!branch || !tur) return [];
     if (yonetici) return kayitlar.filter(r => acikMi(r) && ayniAriza(r, aday));
-    const kol = firebase.firestore().collection(KAYITLAR);
+    const kol = ogretmenApp().firestore().collection(OZETLER);
     const sonuc = await Promise.all([YENI, BEKLE].map(s => kol.where('category', '==', grup).where('status', '==', s).get()));
     const l = [];
     sonuc.forEach(s => s.forEach(d => { const r = { ...d.data(), id: d.id }; if (ayniAriza(r, aday)) l.push(r); }));
@@ -646,8 +680,9 @@ function ArizaFormu({ yonetici, user, kayitlar, bitti, takibeAl }) {
         const k = l.map(r => r.id).join();
         if (l.length && k !== gorulen.current) { gorulen.current = k; setBenzer(l); return; }
       }
-      kimlik.current = kimlik.current || firebase.firestore().collection(KAYITLAR).doc().id;
-      const kayit = await kayitEkle(kimlik.current, {
+      const db = (yonetici ? yoneticiApp() : ogretmenApp()).firestore();
+      kimlik.current = kimlik.current || db.collection(KAYITLAR).doc().id;
+      const kayit = await kayitEkle(db, kimlik.current, {
         date: yonetici ? tarih : bugun(), category: grup, branch, actionType: tur, notes: not.trim(),
         status: yonetici ? durum : YENI, submittedBy: yonetici ? 'Yönetici' : 'Öğretmen',
         reporterName: yonetici ? 'Yönetici' : isim.trim(), timestamp: Date.now(), image: fotolar,
@@ -734,7 +769,7 @@ function Asamalar({ r }) {
 function TalepKarti({ r, birak, ekle, ac }) {
   return html`<article className="kutu talep">
     <div className="talep-ust"><${Levha} ad=${konumu(r)} /><div><h2>${turAdi(r.actionType)}</h2><span className="no">No ${r.takipNo || '-'}</span></div><${Durum} d=${durumu(r)} /></div>
-    <p style=${{ marginTop: 10 }}>${r.notes}</p>
+    ${r.notes && html`<p style=${{ marginTop: 10 }}>${r.notes}</p>`}
     <${Fotolar} liste=${fotolari(r)} ac=${ac} />
     <${Asamalar} r=${r} />
     ${ekle && html`<button type="button" className="dugme tam" style=${{ marginTop: 14 }} onClick=${ekle}>Taleplerime ekle</button>`}
@@ -747,11 +782,11 @@ function Taleplerim({ user, izlenen, izle, birak, ac, git }) {
   const [hata, setHata] = useState('');
   const [no, setNo] = useState('');
   const [sonuc, setSonuc] = useState(null); // null | 'araniyor' | 'yok' | 'hata' | kayıt
-  useEffect(() => firebase.firestore().collection(KAYITLAR).where('uid', '==', user.uid).onSnapshot(
+  useEffect(() => ogretmenApp().firestore().collection(KAYITLAR).where('uid', '==', user.uid).onSnapshot(
     s => { const l = []; s.forEach(d => l.push({ ...d.data(), id: d.id })); setBenim(l); setHata(''); },
     e => { console.error(e); setHata(hataMetni(e)); }), [user.uid]);
   useEffect(() => {
-    const birakanlar = izlenen.map(id => firebase.firestore().collection(KAYITLAR).doc(id).onSnapshot(
+    const birakanlar = izlenen.map(id => ogretmenApp().firestore().collection(OZETLER).doc(id).onSnapshot(
       d => setDiger(m => ({ ...m, [id]: d.exists ? { ...d.data(), id } : null })), e => console.warn(e)));
     return () => birakanlar.forEach(f => f());
   }, [izlenen.join()]);
@@ -767,7 +802,7 @@ function Taleplerim({ user, izlenen, izle, birak, ac, git }) {
     if (!n) { setSonuc('yok'); return; }
     setNo(n); setSonuc('araniyor');
     try {
-      const s = await firebase.firestore().collection(KAYITLAR).where('takipNo', '==', n).limit(1).get();
+      const s = await ogretmenApp().firestore().collection(OZETLER).where('takipNo', '==', n).limit(1).get();
       let r = null; s.forEach(d => { r = { ...d.data(), id: d.id }; });
       setSonuc(r || 'yok');
     } catch (x) { console.error(x); setSonuc('hata'); }
@@ -1026,27 +1061,74 @@ function Rapor({ kayitlar, ayar }) {
 // ============================================================
 // AYARLAR, GİRİŞ, KURULUM
 // ============================================================
-function Giris({ ayar, hazir, giris, kapat }) {
+function girisHatasi(e) {
+  const m = ((e && e.code) || '') + ' ' + ((e && e.message) || '');
+  if (/network/.test(m)) return 'İnternet bağlantısı kurulamadı. Bağlantınızı kontrol edip yeniden deneyin.';
+  if (/too-many/.test(m)) return 'Çok fazla yanlış deneme yapıldı. Birkaç dakika sonra yeniden deneyin veya şifrenizi sıfırlayın.';
+  if (/operation-not-allowed/.test(m)) return 'E-posta ile giriş kapalı. Firebase Console > Authentication > Sign-in method bölümünden Email/Password seçeneğini açın.';
+  if (/invalid-email/.test(m)) return 'E-posta adresi geçerli değil. Kontrol edip yeniden yazın.';
+  if (/weak-password/.test(m)) return 'Yeni şifre çok zayıf. En az 8 karakter kullanın.';
+  if (/wrong-password|user-not-found|invalid-credential|invalid-login|INVALID_LOGIN/i.test(m)) return 'E-posta veya şifre yanlış.';
+  return 'Giriş yapılamadı (' + ((e && e.code) || 'bilinmiyor') + '). Yeniden deneyin.';
+}
+function Giris({ kapat }) {
+  const [eposta, setEposta] = useState(depo.al('ariza_eposta') || '');
   const [sifre, setSifre] = useState('');
   const [hatirla, setHatirla] = useState(true);
   const [hata, setHata] = useState('');
-  return html`<${Pencere} baslik="Yönetici girişi" kapat=${kapat}><form className="form" onSubmit=${e => { e.preventDefault(); if (sifre === ayar.adminPassword) giris(hatirla); else { setHata('Şifre yanlış. Yeniden deneyin.'); setSifre(''); } }}>
-    <label className="alan"><span>Şifre</span><input type="password" autoComplete="current-password" value=${sifre} onChange=${e => { setSifre(e.target.value); setHata(''); }} autoFocus required /></label>
+  const [bilgi, setBilgi] = useState('');
+  const [mesgul, setMesgul] = useState(false);
+  const auth = yoneticiApp().auth();
+  const gir = async e => {
+    e.preventDefault();
+    setMesgul(true); setHata(''); setBilgi(''); sesiHazirla();
+    try {
+      const P = firebase.auth.Auth.Persistence;
+      try { await auth.setPersistence(hatirla ? P.LOCAL : P.SESSION); } catch (x) { await auth.setPersistence(P.NONE); }
+      await auth.signInWithEmailAndPassword(eposta.trim(), sifre);
+      depo.yaz('ariza_eposta', hatirla ? eposta.trim() : null);
+      kapat(); git('talepler');
+    } catch (x) { console.warn(x); setHata(girisHatasi(x)); setSifre(''); setMesgul(false); }
+  };
+  const sifirla = async () => {
+    setHata(''); setBilgi('');
+    if (!eposta.trim()) { setHata('Önce e-posta adresinizi yazın.'); return; }
+    try { await auth.sendPasswordResetEmail(eposta.trim()); } catch (x) { if (!/user-not-found/.test(x.code || '')) { setHata(girisHatasi(x)); return; } }
+    setBilgi('Bu adrese kayıtlı bir hesap varsa sıfırlama bağlantısı gönderildi. Gereksiz klasörüne de bakın.');
+  };
+  return html`<${Pencere} baslik="Yönetici girişi" kapat=${kapat}><form className="form" onSubmit=${gir}>
+    <label className="alan"><span>E-posta</span><input type="email" autoComplete="username" value=${eposta} onChange=${e => setEposta(e.target.value)} autoFocus=${!eposta} required /></label>
+    <label className="alan"><span>Şifre</span><input type="password" autoComplete="current-password" value=${sifre} onChange=${e => { setSifre(e.target.value); setHata(''); }} autoFocus=${!!eposta} required /></label>
     ${hata && html`<${Uyari} hata=${true}>${hata}<//>`}
+    ${bilgi && html`<p role="status">${bilgi}</p>`}
     <label className="onay"><input type="checkbox" checked=${hatirla} onChange=${e => setHatirla(e.target.checked)} />Bu cihazda oturumu açık tut</label>
-    <button type="submit" className="dugme ana tam" disabled=${!hazir}>${hazir ? 'Giriş yap' : 'Bağlanılıyor...'}</button>
+    <button type="submit" className="dugme ana tam" disabled=${mesgul}>${mesgul ? 'Giriş yapılıyor...' : 'Giriş yap'}</button>
+    <button type="button" className="dugme tam" onClick=${sifirla}>Şifremi unuttum</button>
   </form><//>`;
 }
 function Ayarlar({ ayar, kaydet, kapat }) {
   const [mesaj, setMesaj] = useState(null);
   const [ad, setAd] = useState(ayar.schoolName);
   const [alt, setAlt] = useState(ayar.schoolSubtitle);
-  const [s1, setS1] = useState(''); const [s2, setS2] = useState('');
-  const yaz = async (veri, ok) => { try { await kaydet(veri); setMesaj({ ok }); return true; } catch (e) { console.error(e); setMesaj({ hata: hataMetni(e) }); return false; } };
+  const [s0, setS0] = useState(''); const [s1, setS1] = useState(''); const [s2, setS2] = useState('');
+  const kisi = yoneticiApp().auth().currentUser;
+  const yaz = async (veri, ok) => { try { await kaydet(veri); setMesaj({ ok }); } catch (e) { console.error(e); setMesaj({ hata: hataMetni(e) }); } };
   const logo = async e => {
     const d = e.target.files && e.target.files[0]; e.target.value = '';
     if (!d) return;
-    try { await yaz({ logoDataUrl: await resimKucult(d, 300, 'image/png') }, 'Logo güncellendi.'); } catch (x) { setMesaj({ hata: 'Dosya açılamadı. JPG veya PNG bir logo seçin.' }); }
+    let veri;
+    try { veri = await resimKucult(d, 300, 'image/png'); } catch (x) { setMesaj({ hata: 'Dosya açılamadı. JPG veya PNG bir logo seçin.' }); return; }
+    await yaz({ logoDataUrl: veri }, 'Logo güncellendi.');
+  };
+  const sifreDegistir = async e => {
+    e.preventDefault();
+    if (s1.length < 8) return setMesaj({ hata: 'Yeni şifre en az 8 karakter olmalı.' });
+    if (s1 !== s2) return setMesaj({ hata: 'Yeni şifreler aynı değil.' });
+    try {
+      await kisi.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(kisi.email, s0));
+      await kisi.updatePassword(s1);
+      setS0(''); setS1(''); setS2(''); setMesaj({ ok: 'Şifre değiştirildi.' });
+    } catch (x) { console.warn(x); const m = girisHatasi(x); setMesaj({ hata: m === 'E-posta veya şifre yanlış.' ? 'Şu anki şifre yanlış.' : m.replace('Giriş yapılamadı', 'Şifre değiştirilemedi') }); }
   };
   return html`<${Pencere} baslik="Ayarlar" kapat=${kapat}>
     ${mesaj && (mesaj.hata ? html`<${Uyari} hata=${true}>${mesaj.hata}<//>` : html`<p role="status" className="durum tamam"><${Ikon} ad="tik" boy=${16} />${mesaj.ok}</p>`)}
@@ -1058,9 +1140,9 @@ function Ayarlar({ ayar, kaydet, kapat }) {
       <label className="alan"><span>Okulun adı</span><input type="text" value=${alt} onChange=${e => setAlt(e.target.value)} maxLength="80" /></label>
       <button type="submit" className="dugme ana">Kaydet</button>
     </form><hr />
-    <form className="form" onSubmit=${async e => { e.preventDefault(); if (s1.length < 6) return setMesaj({ hata: 'Şifre en az 6 karakter olmalı.' }); if (s1 !== s2) return setMesaj({ hata: 'İki şifre aynı değil.' }); if (await yaz({ adminPassword: s1 }, 'Şifre değiştirildi.')) { setS1(''); setS2(''); } }}>
-      <h2>Yönetici şifresi</h2>
-      ${ayar.adminPassword === DEFAULT_ADMIN_PIN && html`<${Uyari}>Varsayılan şifre kullanılıyor. Bu şifre sayfanın kaynak kodunda yazdığı için değiştirin.<//>`}
+    <form className="form" onSubmit=${sifreDegistir}>
+      <div><h2>Yönetici şifresi</h2><p className="soluk kucuk">Giriş yapan hesap: ${kisi ? kisi.email : ''}</p></div>
+      <label className="alan"><span>Şu anki şifre</span><input type="password" autoComplete="current-password" value=${s0} onChange=${e => setS0(e.target.value)} required /></label>
       <label className="alan"><span>Yeni şifre</span><input type="password" autoComplete="new-password" value=${s1} onChange=${e => setS1(e.target.value)} required /></label>
       <label className="alan"><span>Yeni şifre, tekrar</span><input type="password" autoComplete="new-password" value=${s2} onChange=${e => setS2(e.target.value)} required /></label>
       <button type="submit" className="dugme">Şifreyi değiştir</button>
@@ -1123,10 +1205,11 @@ function App() {
   const [deneme, setDeneme] = useState(0);
   const [yavas, setYavas] = useState(false);
   const [cevrimici, setCevrimici] = useState(navigator.onLine);
-  const [rol, setRol] = useState(depo.al('ariza_role') === 'admin' ? 'yonetici' : 'ogretmen');
+  const [yUser, setYUser] = useState(undefined); // undefined: henüz bilinmiyor, null: yönetici girişi yok
+  const [yetkisiz, setYetkisiz] = useState(false);
+  const rol = yUser ? 'yonetici' : 'ogretmen';
   const [kayitlar, setKayitlar] = useState(null);
-  const [ayar, setAyar] = useState({ schoolName: 'Arıza Takip', schoolSubtitle: 'Okul teknik destek sistemi', logoDataUrl: '', adminPassword: DEFAULT_ADMIN_PIN });
-  const [ayarHazir, setAyarHazir] = useState(false);
+  const [ayar, setAyar] = useState({ schoolName: 'Arıza Takip', schoolSubtitle: 'Okul teknik destek sistemi', logoDataUrl: '' });
   const [pencere, setPencere] = useState('');
   const [resim, setResim] = useState('');
   const [fis, setFis] = useState(null);
@@ -1149,14 +1232,12 @@ function App() {
     let iptal = false;
     setBaglantiHatasi('');
     try {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(FIREBASE_CONFIG);
-        // Okul ağı Firestore akışını keserse otomatik olarak long-polling'e düşer
-        try { firebase.firestore().settings({ experimentalAutoDetectLongPolling: true, useFetchStreams: false, merge: true }); } catch (e) { console.warn(e); }
-      }
+      uygulamalariBaslat();
+      depo.yaz('ariza_role', null); // eski sürümün şifresiz yönetici işareti
     } catch (e) { console.error(e); setBaglantiHatasi('Uygulama başlatılamadı. Sayfayı yenileyin veya Chrome ya da Safari ile açın.'); return; }
-    const auth = firebase.auth();
+    const auth = ogretmenApp().auth();
     const birak = auth.onAuthStateChanged(u => setUser(u));
+    const birakY = yoneticiApp().auth().onAuthStateChanged(u => setYUser(u));
     (async () => {
       // Uygulama içi tarayıcılarda kalıcı oturum yazılamayabilir: LOCAL, SESSION, NONE sırayla denenir
       const P = firebase.auth.Auth.Persistence;
@@ -1172,23 +1253,24 @@ function App() {
         : /network/.test(kod) ? 'Okul ağı bağlantıyı engelliyor olabilir; mobil veriyle deneyin.'
         : /storage|internal/.test(kod) ? 'Tarayıcı depolaması kapalı görünüyor; Chrome veya Safari ile açın.' : 'Yeniden deneyin.'));
     })();
-    return () => { iptal = true; birak(); };
+    return () => { iptal = true; birak(); birakY(); };
   }, [deneme]);
 
-  const bekliyor = !user || (yonetici && kayitlar === null);
+  const bekliyor = yUser === undefined || (yonetici ? kayitlar === null && !yetkisiz : !user);
   useEffect(() => { setYavas(false); if (!bekliyor || baglantiHatasi) return; const t = setTimeout(() => setYavas(true), 15000); return () => clearTimeout(t); }, [bekliyor, baglantiHatasi, deneme]);
 
   useEffect(() => {
-    if (!user) return;
-    return firebase.firestore().collection(AYARLAR).doc('genel').onSnapshot(
-      d => { if (d.exists) setAyar(a => ({ ...a, ...d.data() })); if (!d.metadata || !d.metadata.fromCache) setAyarHazir(true); },
+    if (!user && !yUser) return;
+    return (yUser ? yoneticiApp() : ogretmenApp()).firestore().collection(AYARLAR).doc('genel').onSnapshot(
+      d => { if (d.exists) { const v = d.data(); setAyar(a => ({ ...a, ...['schoolName', 'schoolSubtitle', 'logoDataUrl'].reduce((o, k) => (typeof v[k] === 'string' ? { ...o, [k]: v[k] } : o), {}) })); } },
       e => console.error('Ayarlar okunamadı:', e));
-  }, [user]);
+  }, [user, yUser]);
 
   // Kayıtların tamamı YALNIZCA yönetici ekranında indirilir
   useEffect(() => {
-    if (!user || !yonetici) { setKayitlar(null); bilinen.current = null; return; }
-    return firebase.firestore().collection(KAYITLAR).onSnapshot(
+    setYetkisiz(false);
+    if (!yUser) { setKayitlar(null); bilinen.current = null; return; }
+    return yoneticiApp().firestore().collection(KAYITLAR).onSnapshot(
       s => {
         const l = [];
         s.forEach(d => l.push({ ...d.data(), id: d.id }));
@@ -1196,13 +1278,14 @@ function App() {
         const eski = bilinen.current;
         bilinen.current = new Set(l.map(r => r.id));
         setKayitlar(l);
+        if (!eski) eskiVeriyiTasi(l).catch(e => console.error('Eski kayıtlar taşınamadı:', e));
         if (eski && bildirimRef.current) {
           const gelen = l.filter(r => durumu(r) === YENI && !eski.has(r.id));
           if (gelen.length) { sesCal(); gelen.slice(0, 3).forEach(ekranBildirimi); setMesaj('Yeni talep: ' + konumu(gelen[0]) + ', ' + turAdi(gelen[0].actionType)); }
         }
       },
-      e => { console.error(e); setBaglantiHatasi('Kayıtlar okunamadı. ' + hataMetni(e)); });
-  }, [user, yonetici]);
+      e => { console.error(e); if (e.code === 'permission-denied') setYetkisiz(true); else setBaglantiHatasi('Kayıtlar okunamadı. ' + hataMetni(e)); });
+  }, [yUser]);
 
   const izlemeYaz = l => { setIzlenen(l); depo.yaz('ariza_izlenen', JSON.stringify(l)); };
   const izle = r => { izlemeYaz([...new Set([...izlenen, r.id])]); setMesaj('Taleplerime eklendi'); };
@@ -1210,20 +1293,26 @@ function App() {
   const durumDegistir = async (r, yeni) => {
     if (!navigator.onLine) throw { code: 'unavailable' };
     const simdi = Date.now();
-    await firebase.firestore().collection(KAYITLAR).doc(r.id).update({ status: yeni, guncellemeZamani: simdi, cozulmeZamani: yeni === TAMAM ? simdi : null });
+    const degisen = { status: yeni, guncellemeZamani: simdi, cozulmeZamani: yeni === TAMAM ? simdi : null };
+    const db = yoneticiApp().firestore(), b = db.batch();
+    b.update(db.collection(KAYITLAR).doc(r.id), degisen);
+    b.set(db.collection(OZETLER).doc(r.id), ozetYap({ ...r, ...degisen }));
+    await b.commit();
     setMesaj(konumu(r) + ': ' + DURUM_BILGI[yeni].ad.toLocaleLowerCase('tr-TR') + ' olarak işaretlendi');
   };
   const sil = async r => {
     if (!navigator.onLine) throw { code: 'unavailable' };
-    await firebase.firestore().collection(KAYITLAR).doc(r.id).delete();
+    const db = yoneticiApp().firestore(), b = db.batch();
+    b.delete(db.collection(KAYITLAR).doc(r.id));
+    b.delete(db.collection(OZETLER).doc(r.id));
+    await b.commit();
     setSecili(null); setMesaj('Kayıt silindi');
   };
   const ayarKaydet = async v => {
     if (!navigator.onLine) throw { code: 'unavailable' };
-    await firebase.firestore().collection(AYARLAR).doc('genel').set(v, { merge: true });
+    await yoneticiApp().firestore().collection(AYARLAR).doc('genel').set(v, { merge: true });
   };
-  const giris = hatirla => { depo.yaz('ariza_role', hatirla ? 'admin' : null); sesiHazirla(); setPencere(''); setRol('yonetici'); git('talepler'); };
-  const cikis = () => { depo.yaz('ariza_role', null); setSecili(null); setRol('ogretmen'); git('bildir'); };
+  const cikis = () => { setSecili(null); setPencere(''); setYUser(null); git('bildir'); setTimeout(() => yoneticiApp().auth().signOut().catch(e => console.error(e)), 0); };
   const bildirimDegistir = async () => {
     if (bildirimAcik && !('Notification' in window && Notification.permission === 'default')) { setBildirimAcik(false); depo.yaz('ariza_bildirim', 'kapali'); setMesaj('Bildirimler kapatıldı'); return; }
     sesiHazirla(); setBildirimAcik(true); depo.yaz('ariza_bildirim', null);
@@ -1233,6 +1322,7 @@ function App() {
   };
 
   if (baglantiHatasi) return html`<div className="tam-ekran"><h1>Bağlantı kurulamadı</h1><p>${baglantiHatasi}</p><button className="dugme ana" onClick=${() => { setUser(null); setDeneme(d => d + 1); }}>Yeniden dene</button></div>`;
+  if (yonetici && yetkisiz) return html`<div className="tam-ekran"><h1>Bu hesabın yönetici yetkisi yok</h1><p>${yUser.email} hesabıyla giriş yaptınız. Bu hesabı yönetici yapmak için aşağıdaki kullanıcı kimliğini Firestore kurallarındaki yönetici listesine ekleyin.</p><p style=${{ fontWeight: 600, userSelect: 'all', overflowWrap: 'anywhere' }}>${yUser.uid}</p><button className="dugme" onClick=${cikis}>Oturumu kapat</button></div>`;
   if (bekliyor) return html`<div className="tam-ekran"><div className="donen"></div><p>Bağlanılıyor...</p>${yavas && html`<p className="soluk">Bağlantı uzun sürdü. Sayfayı WhatsApp içinde açtıysanız Chrome veya Safari'de açın; Wi-Fi yerine mobil veriyi de deneyebilirsiniz.</p>`}${yavas && html`<button className="dugme" onClick=${() => { setUser(null); setDeneme(d => d + 1); }}>Yeniden dene</button>`}</div>`;
 
   const yeniSayi = yonetici ? kayitlar.filter(r => durumu(r) === YENI).length : 0;
@@ -1269,7 +1359,7 @@ function App() {
         ${sayfa[0] === 'rapor' && html`<${Rapor} kayitlar=${kayitlar} ayar=${ayar} />`}
       </main></div>
     <nav className="alt" aria-label="Ana menü">${menu}</nav>
-    ${pencere === 'giris' && html`<${Giris} ayar=${ayar} hazir=${ayarHazir} giris=${giris} kapat=${() => setPencere('')} />`}
+    ${pencere === 'giris' && html`<${Giris} kapat=${() => setPencere('')} />`}
     ${pencere === 'ayar' && yonetici && html`<${Ayarlar} ayar=${ayar} kaydet=${ayarKaydet} kapat=${() => setPencere('')} />`}
     ${resim && html`<${Pencere} baslik="Fotoğraf" sinif="resim" kapat=${() => setResim('')}><div><img src=${resim} alt="Arıza fotoğrafı" /><button type="button" className="dugme" onClick=${() => setResim('')}>Kapat</button></div><//>`}
     ${mesaj && html`<div className="bildirim" role="status">${mesaj}</div>`}

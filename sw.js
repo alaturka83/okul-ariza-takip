@@ -16,7 +16,7 @@
 
    • Kurulumda tek bir simge dosyası inmese bile SW kurulumu çökmüyor.
 ============================================================ */
-const ONBELLEK = 'okul-ariza-takip-kabuk-v9';
+const ONBELLEK = 'okul-ariza-takip-kabuk-v10';
 const INDEX = new URL('./index.html', self.location.href).href;
 const KABUK = [
   INDEX,
