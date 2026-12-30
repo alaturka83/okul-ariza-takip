@@ -357,7 +357,7 @@ dialog.resim { background: transparent; max-width: 96vw; max-height: 96dvh; widt
   .alt, .cubuk { display: none; }
   .ray { position: sticky; top: 0; height: 100dvh; isolation: isolate; display: flex; flex-direction: column; background: var(--ray); color: #fff; padding: 22px 12px 14px; overflow-y: auto; }
   .ray::before { opacity: calc(var(--desen-koyu) * .45); }
-  .ray .kurum { flex: none; display: grid; justify-items: center; text-align: center; padding: 0 6px 22px; } .ray .kurum img { width: 76px; height: 76px; } .ray .kurum b { font-size: 19px; } .ray .kurum span { font-size: 14px; margin-top: 3px; }
+  .ray .kurum { flex: none; display: grid; justify-items: center; text-align: center; padding: 0 6px 22px; } .ray .kurum img { width: 76px; height: 76px; } .ray .kurum span { font-size: 14px; margin-top: 3px; }
   .ray nav { display: grid; gap: 4px; flex: 1; align-content: start; }
   .ray a, .ray > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 14px; border: 0; border-radius: 14px; background: transparent; color: #fff; font-weight: 600; text-decoration: none; text-align: left; }
   .ray a > i { display: contents; } .ray a:hover, .ray > button:hover { background: rgba(255,255,255,.12); }
@@ -472,8 +472,8 @@ dialog.tam { max-height: calc(100dvh - 20px); } dialog.tam .pencere-ust { paddin
 .harita .harita-izgara > span { width: auto; height: auto; background: none; }
 
 /* Uzun okul adı */
-.kurum .uzun-ad b { font-size: 15px; } .kurum b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .cubuk { padding: 5px 0; }
-@media (min-width: 960px) { .ray .kurum .uzun-ad b { font-size: 17px; } .fis-ust h2 { display: none; } }
+.kurum-ad { flex: 1; min-width: 0; width: 100%; } .kurum b { white-space: nowrap; overflow: hidden; } .kurum b.iki-satir { white-space: normal; } .cubuk { padding: 5px 0; }
+@media (min-width: 960px) { .fis-ust h2 { display: none; } }
 /* Gönderim fişi: tek ekran */
 .fis-ust h2 { font-size: 21px; margin-bottom: 8px; }
 @media (max-width: 959px) {
@@ -859,7 +859,25 @@ document.addEventListener('focusout', () => setTimeout(() => { if (!document.act
 // Raporda okulun adı kullanılır; ad "Başlık" alanına yazılmış olsa da bulunur
 const okulAdi = a => [a.schoolSubtitle, a.schoolName].find(x => /okul|lise|kolej|kres/.test(sade(x))) || a.schoolSubtitle || a.schoolName;
 function Kurum({ ayar }) {
-  return html`<div className="kurum"><img src=${ayar.logo || 'icon-192.png'} alt="" /><div className=${ayar.schoolName.length > 15 ? 'uzun-ad' : ''}><b>${ayar.schoolName}</b>${ayar.schoolSubtitle && html`<span>${ayar.schoolSubtitle}</span>`}</div></div>`;
+  const ref = useRef(null);
+  // Okul adı her ekranda tek satır: sığmazsa yazı küçülür, 11 pikselde de sığmazsa iki satıra iner
+  React.useLayoutEffect(() => {
+    const sigdir = () => {
+      const b = ref.current;
+      if (!b || !b.clientWidth) return;
+      b.classList.remove('iki-satir');
+      let boy = 17;
+      b.style.fontSize = boy + 'px';
+      while (b.scrollWidth > b.clientWidth && boy > 11) { boy -= .5; b.style.fontSize = boy + 'px'; }
+      if (b.scrollWidth > b.clientWidth) { b.classList.add('iki-satir'); b.style.fontSize = '14px'; }
+    };
+    sigdir();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(sigdir);
+    if (!window.ResizeObserver) { window.addEventListener('resize', sigdir); return () => window.removeEventListener('resize', sigdir); }
+    const g = new ResizeObserver(sigdir); g.observe(ref.current.parentElement);
+    return () => g.disconnect();
+  }, [ayar.schoolName]);
+  return html`<div className="kurum"><img src=${ayar.logo || 'icon-192.png'} alt="" /><div className="kurum-ad"><b ref=${ref}>${ayar.schoolName}</b>${ayar.schoolSubtitle && html`<span>${ayar.schoolSubtitle}</span>`}</div></div>`;
 }
 function Sayfa({ baslik, ust, tek, sinif, children }) {
   const k = React.useContext(Kabuk);
