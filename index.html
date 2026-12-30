@@ -513,6 +513,20 @@ dialog.tam { max-height: calc(100dvh - 20px); } dialog.tam .pencere-ust { paddin
 [data-tema=okul] .sayac button[aria-pressed=true], [data-tema=okul] .hero .cip button[aria-pressed=true], [data-tema=okul] .ara-no button { background: var(--metin); border-color: var(--metin); }
 [data-tema=okul] .ray::before { filter: invert(1) grayscale(1) brightness(2); }
 .indir button { justify-content: center; min-height: 54px; }
+
+/* ==================== YENİ PARÇALAR ==================== */
+.foto-bekle { display: grid; place-items: center; background: var(--dolgu); color: var(--soluk); } .foto-sira .foto-bekle { flex: 0 1 84px; height: 70px; border-radius: 12px; } .talep-foto .foto-bekle { width: 100%; height: 100%; font-style: normal; }
+.foto-alt { display: flex; justify-content: center; gap: 8px; margin-top: 10px; } dialog.resim .foto-alt .dugme { margin: 0; }
+.notlar { display: grid; gap: 5px; max-height: 118px; overflow-y: auto; } .notlar li { display: flex; align-items: flex-start; gap: 6px; background: var(--vurgu-acik); border-radius: 10px; padding: 5px 6px 6px 11px; } .notlar li > div { flex: 1; min-width: 0; } .notlar small { font-size: 12.5px; color: var(--soluk); } .notlar p { line-height: 1.35; overflow-wrap: anywhere; white-space: pre-wrap; } .notlar button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: none; color: var(--soluk); } .notlar button:hover { background: var(--kagit); }
+.yanit .notlar { max-height: none; margin-top: 3px; } .yanit .notlar li { padding: 2px 0; background: none; } .yanit > div { flex: 1; min-width: 0; }
+.yanit-yaz .alan textarea { min-height: 52px; height: 52px; } .yanit-yaz .dugme { min-height: 48px; }
+.sekme.hep { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 4px; border-radius: 14px; background: var(--dolgu); box-shadow: none; margin: 0; } .sekme.hep button { min-height: 40px; border: 0; border-radius: 11px; background: none; font-weight: 600; } .sekme.hep button[aria-pressed=true] { background: var(--vurgu); color: var(--vurgu-ustu); }
+.subeler { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; } .subeler button { min-height: 40px; border: 1.5px solid var(--cizgi); border-radius: 10px; background: var(--kagit); font: 600 15px/1 var(--bas); padding: 0; } .subeler button[aria-pressed=true] { background: var(--vurgu); border-color: var(--vurgu); color: var(--vurgu-ustu); }
+.cop-liste { display: grid; max-height: 300px; overflow-y: auto; } .cop-liste li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--cizgi); } .cop-liste li > span:nth-child(2) { flex: 1; min-width: 0; line-height: 1.25; } .cop-liste small { display: block; color: var(--soluk); font-size: 13px; } .cop-liste .dugme { min-height: 40px; padding: 4px 12px; font-size: 14px; }
+.ayarlar { gap: 6px; } .bolum .bolum-bas { min-height: 50px; padding-top: 5px; padding-bottom: 5px; } .bolum .bolum-bas .rozet { width: 34px; height: 34px; border-radius: 10px; } .bolum-ad b { font-size: 15.5px; } .bolum-ad small { font-size: 13px; } .bolum-ic .dugme.tam + p { margin: 0; }
+@media (max-width: 959px) { .tekmenu .alt { display: none; } .tekmenu .yaprak { padding-bottom: 20px; } .tekmenu .yanit-yaz { display: none; } }
+@media (max-height: 610px) { dialog.tam .notlar { max-height: 72px; } }
+@media (min-width: 620px) { .subeler { grid-template-columns: repeat(14, 1fr); } }
 </style>
 </head>
 <body>
@@ -525,6 +539,8 @@ dialog.tam { max-height: calc(100dvh - 20px); } dialog.tam .pencere-ust { paddin
 <!-- htm 3 (Apache-2.0): arayüzü derleme gerektirmeden yazmayı sağlar; Babel'in yerini aldı -->
 <script>!function(n,e){"object"==typeof exports&&"undefined"!=typeof module?module.exports=e():"function"==typeof define&&define.amd?define(e):n.htm=e()}(this,function(){var n=function(e,t,u,s){var r;t[0]=0;for(var p=1;p<t.length;p++){var h=t[p++],o=t[p]?(t[0]|=h?1:2,u[t[p++]]):t[++p];3===h?s[0]=o:4===h?s[1]=Object.assign(s[1]||{},o):5===h?(s[1]=s[1]||{})[t[++p]]=o:6===h?s[1][t[++p]]+=o+"":h?(r=e.apply(o,n(e,o,u,["",null])),s.push(r),o[0]?t[0]|=2:(t[p-2]=0,t[p]=r)):s.push(o)}return s},e=new Map;return function(t){var u=e.get(this);return u||(u=new Map,e.set(this,u)),(u=n(this,u.get(t)||(u.set(t,u=function(n){for(var e,t,u=1,s="",r="",p=[0],h=function(n){1===u&&(n||(s=s.replace(/^\s*\n\s*|\s*\n\s*$/g,"")))?p.push(0,n,s):3===u&&(n||s)?(p.push(3,n,s),u=2):2===u&&"..."===s&&n?p.push(4,n,0):2===u&&s&&!n?p.push(5,0,!0,s):u>=5&&((s||!n&&5===u)&&(p.push(u,0,s,t),u=6),n&&(p.push(u,n,0,t),u=6)),s=""},o=0;o<n.length;o++){o&&(1===u&&h(),h(o));for(var f=0;f<n[o].length;f++)e=n[o][f],1===u?"<"===e?(h(),p=[p],u=3):s+=e:4===u?"--"===s&&">"===e?(u=1,s=""):s=e+s[0]:r?e===r?r="":s+=e:'"'===e||"'"===e?r=e:">"===e?(h(),u=1):u&&("="===e?(u=5,t=s,s=""):"/"===e&&(u<5||">"===n[o][f+1])?(h(),3===u&&(p=p[0]),u=p,(p=p[0]).push(2,0,u),u=0):" "===e||"\t"===e||"\n"===e||"\r"===e?(h(),u=2):s+=e),3===u&&"!--"===s&&(u=4,p=p[0])}return h(),p}(t)),u),arguments,[])).length>1?u:u[0]}});
 </script>
+<!-- qrcode-generator 1.4.4 (MIT, Kazuhiko Arase): QR etiketleri için -->
+<script>var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
 <script>
 if (!window.React || !window.ReactDOM || !window.firebase || !firebase.firestore || !firebase.auth) {
   document.getElementById('root').innerHTML = '<div class="tam-ekran"><h1>Uygulama açılamadı</h1><p>Gerekli dosyalar indirilemedi. İnternet bağlantınızı kontrol edin; okul ağı engelliyorsa mobil veriyle deneyin.</p><button class="dugme ana" onclick="location.reload()">Yeniden dene</button></div>';
@@ -683,7 +699,7 @@ function bildirimGonder(r) {
     'Konum: ' + r.category + ' - ' + r.branch + '\n' +
     'Sorun: ' + r.actionType + '\n' +
     'Bildiren: ' + r.reporterName + '\n' +
-    'Fotoğraf: ' + r.image.length + ' adet\n' +
+    'Fotoğraf: ' + (r.fotoSayi || 0) + ' adet\n' +
     'Not: ' + (r.notes || '-');
   // text/plain: Apps Script CORS ön kontrolünü (preflight) desteklemez.
   fetch(BILDIRIM_ARACI_URL, {
@@ -699,7 +715,7 @@ function bildirimGonder(r) {
 const ozetYap = r => ({
   takipNo: r.takipNo || '', category: r.category || '', branch: r.branch || '', actionType: r.actionType || '', status: durumu(r),
   date: r.date || '', timestamp: r.timestamp || 0, guncellemeZamani: r.guncellemeZamani || null, cozulmeZamani: r.cozulmeZamani || null,
-  ...(r.yanit ? { yanit: r.yanit, yanitZamani: r.yanitZamani || null } : {}) // yönetici notu, yalnızca varsa
+  ...(notlari(r).length ? { notlar: notlari(r) } : {}) // yönetici notları, yalnızca varsa
 });
 // Yönetici girince eksik özetleri tamamlar ve eski sürümden kalan düz metin şifreyi siler
 async function eskiVeriyiTasi(kayitlar) {
@@ -716,7 +732,7 @@ async function eskiVeriyiTasi(kayitlar) {
   }
 }
 
-async function kayitEkle(db, kimlik, veri) {
+async function kayitEkle(db, kimlik, veri, fotolar) {
   if (!navigator.onLine) throw { code: 'unavailable' };
   const kayitRef = db.collection(KAYITLAR).doc(kimlik);
   const sayacRef = db.collection(AYARLAR).doc('sayac');
@@ -730,6 +746,7 @@ async function kayitEkle(db, kimlik, veri) {
     t.set(sayacRef, { [yil]: sira }, { merge: true });
     t.set(kayitRef, kayit);
     t.set(db.collection(OZETLER).doc(kimlik), ozetYap(kayit));
+    if (fotolar.length) t.set(db.collection(FOTOLAR).doc(kimlik), { uid: veri.uid || '', fotolar, timestamp: veri.timestamp });
     return { ...kayit, id: kimlik };
   });
 }
@@ -935,15 +952,227 @@ function Cipler({ ad, liste, secili, sec }) {
 const Alan = ({ ad, sinif, children }) => html`<label className=${'alan ' + (sinif || '')}><span>${ad}</span>${children}</label>`;
 
 // ============================================================
+// FOTOĞRAFLAR: kayıttan ayrı belgede durur, yalnızca bakılınca iner
+// ============================================================
+const FOTOLAR = 'ariza_foto';
+const fotoSay = r => (fotolari(r).length || r.fotoSayi || 0);
+const fotoBellek = new Map();
+function fotoGetir(r, gorevli) {
+  const eski = fotolari(r);
+  if (eski.length) return Promise.resolve(eski); // henüz taşınmamış eski kayıt
+  if (!r.fotoSayi) return Promise.resolve([]);
+  if (!fotoBellek.has(r.id)) {
+    const s = (gorevli ? yoneticiApp() : ogretmenApp()).firestore().collection(FOTOLAR).doc(r.id).get()
+      .then(d => (d.exists && Array.isArray(d.data().fotolar) ? d.data().fotolar : []));
+    s.catch(() => fotoBellek.delete(r.id));
+    fotoBellek.set(r.id, s);
+  }
+  return fotoBellek.get(r.id);
+}
+function useFotolar(r, gorevli, acik = true) {
+  const [d, setD] = useState({ id: '', liste: null, hata: false });
+  const n = fotoSay(r);
+  useEffect(() => {
+    if (!acik || !n) return;
+    let iptal = false;
+    setD({ id: r.id, liste: null, hata: false });
+    fotoGetir(r, gorevli).then(l => { if (!iptal) setD({ id: r.id, liste: l, hata: false }); })
+      .catch(e => { console.warn('Fotoğraf alınamadı:', e); if (!iptal) setD({ id: r.id, liste: null, hata: true }); });
+    return () => { iptal = true; };
+  }, [r.id, n, acik]);
+  return d.id === r.id ? d : { liste: null, hata: false };
+}
+function FotoSirasi({ r, ac, gorevli }) {
+  const n = fotoSay(r), { liste, hata } = useFotolar(r, gorevli);
+  if (r.fotoTemizlendi) return html`<p className="soluk kucuk">Fotoğrafların saklama süresi doldu, silindi.</p>`;
+  if (!n) return null;
+  if (hata) return html`<p className="kucuk hata-yazi" role="alert">Fotoğraflar açılamadı. Bağlantınızı kontrol edip kaydı yeniden açın.</p>`;
+  return html`<div className="foto-sira">${(liste || Array(n).fill(null)).map((x, i) => (x
+    ? html`<button type="button" key=${i} onClick=${() => ac(liste, i)} aria-label=${'Fotoğraf ' + (i + 1) + ' büyüt'}><img src=${x} alt="" /></button>`
+    : html`<span className="foto-bekle" key=${i}><${Ikon} ad="resim" /></span>`))}</div>`;
+}
+// Öğretmen kartındaki küçük resim: açık işte kendiliğinden, eskide dokununca iner
+function FotoKutu({ r, ac }) {
+  const [acik, setAcik] = useState(acikMi(r));
+  const n = fotoSay(r), { liste } = useFotolar(r, false, acik);
+  if (!n) return null;
+  return html`<button type="button" className="talep-foto" style=${{ border: 0, padding: 0 }} aria-label="Fotoğrafı büyüt" onClick=${() => { setAcik(true); fotoGetir(r, false).then(l => l.length && ac(l, 0)).catch(e => console.warn(e)); }}>${liste && liste[0] ? html`<img src=${liste[0]} alt="" />` : html`<i className="foto-bekle"><${Ikon} ad="resim" /></i>`}${n > 1 && html`<span>${n}</span>`}</button>`;
+}
+function FotoGoster({ liste, bas, kapat }) {
+  const [i, setI] = useState(bas);
+  const git_ = y => setI(x => (x + y + liste.length) % liste.length);
+  return html`<${Pencere} baslik="Fotoğraf" sinif="resim" kapat=${kapat}><div onKeyDown=${e => { if (liste.length > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) git_(e.key === 'ArrowRight' ? 1 : -1); }}><img src=${liste[i]} alt=${'Arıza fotoğrafı ' + (i + 1)} />
+    <div className="foto-alt">${liste.length > 1 && html`<button type="button" className="dugme" onClick=${() => git_(-1)}>Önceki</button>`}<button type="button" className="dugme" onClick=${kapat}>Kapat</button>${liste.length > 1 && html`<button type="button" className="dugme" onClick=${() => git_(1)}>Sonraki</button>`}</div></div><//>`;
+}
+
+// ============================================================
+// NOTLAR: yönetici arka arkaya yazabilir, en yenisi üstte
+// ============================================================
+const notlari = r => (Array.isArray(r.notlar) ? r.notlar : r.yanit ? [{ metin: r.yanit, zaman: r.yanitZamani || 0 }] : []);
+function gunSaat(ms) { if (!ms) return ''; const d = new Date(ms); return iki(d.getDate()) + '.' + iki(d.getMonth() + 1) + ' ' + iki(d.getHours()) + ':' + iki(d.getMinutes()); }
+function NotListesi({ r, sil }) {
+  const l = notlari(r);
+  if (!l.length) return null;
+  return html`<ul className="notlar" tabIndex="0" aria-label="Notlar">${l.map((n, i) => ({ n, i })).reverse().map(({ n, i }) => html`<li key=${i}><div><small>${gunSaat(n.zaman)}</small><p>${n.metin}</p></div>${sil && html`<button type="button" onClick=${() => sil(i)} aria-label="Bu notu sil"><${Ikon} ad="kapat" boy=${15} /></button>`}</li>`)}</ul>`;
+}
+
+// ============================================================
+// BAKIM: yönetici girince arka planda çalışır
+// ============================================================
+const COP_GUN = 30;
+const SURUM_TARIHI = Date.UTC(2026, 11, 30); // çözülme tarihi yazılmamış eski kayıtlar için en erken sayılan gün
+const SAKLAMA = [[6, '6 ay'], [12, '1 yıl'], [24, '2 yıl'], [0, 'Hep sakla']];
+const saklamaAyi = v => (SAKLAMA.some(s => s[0] === v) ? v : 12);
+// Süresi dolan: çözülmüş ve çözüleli seçilen aydan uzun zaman geçmiş, hâlâ fotoğrafı olan kayıt
+function suresiDolan(l, ay) {
+  if (!ay) return [];
+  const s = new Date(); s.setMonth(s.getMonth() - ay);
+  return l.filter(r => !r.silindi && !acikMi(r) && fotoSay(r) && (r.cozulmeZamani || Math.max(r.timestamp || 0, SURUM_TARIHI)) < s.getTime());
+}
+async function fotolariTasi(l) {
+  const db = yoneticiApp().firestore();
+  for (const r of l.filter(x => fotolari(x).length)) {
+    const b = db.batch(), f = fotolari(r);
+    b.set(db.collection(FOTOLAR).doc(r.id), { uid: r.uid || '', fotolar: f, timestamp: r.timestamp || 0 });
+    b.update(db.collection(KAYITLAR).doc(r.id), { image: [], fotoSayi: f.length });
+    await b.commit(); // ikisi birlikte yazılır; yarıda kesilirse fotoğraf kaybolmaz
+  }
+}
+async function kalicisil(l) {
+  const db = yoneticiApp().firestore();
+  for (let i = 0; i < l.length; i += 150) {
+    const b = db.batch();
+    l.slice(i, i + 150).forEach(r => [KAYITLAR, OZETLER, FOTOLAR].forEach(k => b.delete(db.collection(k).doc(r.id))));
+    await b.commit();
+  }
+}
+async function fotoTemizle(l) {
+  const db = yoneticiApp().firestore();
+  for (let i = 0; i < l.length; i += 200) {
+    const b = db.batch();
+    l.slice(i, i + 200).forEach(r => { b.delete(db.collection(FOTOLAR).doc(r.id)); b.update(db.collection(KAYITLAR).doc(r.id), { image: [], fotoSayi: 0, fotoTemizlendi: true }); });
+    await b.commit();
+  }
+}
+async function bakim(l) {
+  const eskiCop = l.filter(r => r.silindi && Date.now() - r.silindi > COP_GUN * 86400000);
+  let temizlenen = [];
+  const adim = async (ad, f) => { try { await f(); } catch (e) { console.error(ad + ' yapılamadı:', e); } };
+  await adim('Eski veri düzenleme', () => eskiVeriyiTasi(l.filter(r => !r.silindi)));
+  await adim('Çöp kutusu', () => kalicisil(eskiCop));
+  await adim('Fotoğraf temizliği', async () => {
+    const g = await yoneticiApp().firestore().collection(AYARLAR).doc('genel').get();
+    const eski = suresiDolan(l, saklamaAyi(g.exists ? g.data().fotoSaklama : undefined));
+    temizlenen = eski;
+    await fotoTemizle(eski);
+  });
+  await adim('Fotoğraf taşıma', () => fotolariTasi(l.filter(r => !eskiCop.includes(r) && !temizlenen.includes(r))));
+}
+
+// ============================================================
+// YEDEK
+// ============================================================
+async function yedekAl(tumu, durum) {
+  const db = yoneticiApp().firestore(), kayitlar = [];
+  for (let i = 0; i < tumu.length; i += 8) {
+    durum(i + ' / ' + tumu.length);
+    kayitlar.push(...await Promise.all(tumu.slice(i, i + 8).map(async r => {
+      const { id, ...veri } = r, f = fotoSay(r) ? await fotoGetir(r, true) : [];
+      return { id, veri: { ...veri, image: [], fotoSayi: f.length }, fotolar: f };
+    })));
+  }
+  const al = async ad => { const d = await db.collection(AYARLAR).doc(ad).get(); return d.exists ? d.data() : {}; };
+  const y = { tur: 'okul-ariza-yedek', surum: 1, tarih: new Date().toISOString(), genel: await al('genel'), sayac: await al('sayac'), kayitlar };
+  indir(new Blob([JSON.stringify(y)], { type: 'application/json' }), 'Ariza_Yedek_' + bugun() + '.json');
+  return kayitlar.length;
+}
+// Yalnızca veritabanında OLMAYAN kayıtları ekler; var olanların üzerine yazmaz
+let sessizBitis = 0; // geri yüklenen kayıtlar yeni talep gibi uyarı çalmasın
+async function yedekYukle(dosya, tumu, durum) {
+  let y;
+  try { y = JSON.parse(await dosya.text()); } catch (e) { throw { yazi: 'Dosya okunamadı. Buradan indirdiğiniz .json yedeğini seçin.' }; }
+  if (!y || y.tur !== 'okul-ariza-yedek' || !Array.isArray(y.kayitlar)) throw { yazi: 'Bu dosya bir Arıza Takip yedeği değil.' };
+  const db = yoneticiApp().firestore(), var_ = new Set(tumu.map(r => r.id));
+  const ekle = y.kayitlar.filter(k => k && typeof k.id === 'string' && /^[\w-]{1,100}$/.test(k.id) && k.veri && typeof k.veri === 'object' && !var_.has(k.id));
+  for (let i = 0; i < ekle.length; i++) {
+    if (i % 10 === 0) durum(i + ' / ' + ekle.length);
+    const { id, veri, fotolar } = ekle[i], f = Array.isArray(fotolar) ? fotolar.filter(x => typeof x === 'string' && x.startsWith('data:image/')) : [], b = db.batch();
+    const v = { ...veri, image: [], fotoSayi: f.length };
+    b.set(db.collection(KAYITLAR).doc(id), v);
+    if (f.length) b.set(db.collection(FOTOLAR).doc(id), { uid: v.uid || '', fotolar: f, timestamp: v.timestamp || 0 });
+    if (!v.silindi && (acikMi(v) || v.takipNo)) b.set(db.collection(OZETLER).doc(id), ozetYap(v));
+    sessizBitis = Date.now() + 5000;
+    await b.commit();
+  }
+  // Takip numarası sayacı geride kalmasın
+  const s = await db.collection(AYARLAR).doc('sayac').get(), simdi = s.exists ? s.data() : {}, ileri = {};
+  ekle.forEach(k => { const m = /^(\d{4})-(\d+)$/.exec(k.veri.takipNo || ''); if (m && Number(m[2]) > Math.max(simdi[m[1]] || 0, ileri[m[1]] || 0)) ileri[m[1]] = Number(m[2]); });
+  if (Object.keys(ileri).length) await db.collection(AYARLAR).doc('sayac').set(ileri, { merge: true });
+  return ekle.length;
+}
+
+// ============================================================
+// PERSONEL HESABI: yönetici yalnızca şifre belirler, hesabı uygulama açar
+// ============================================================
+const PERSONEL_ALANI = '@example.com'; // gerçek bir posta kutusu değildir; yalnızca Firebase'in istediği biçim
+const personelMi = u => !!u && /^hizmetli-[a-z0-9]+@example\.com$/.test(u.email || '');
+async function personelSifresiBelirle(sifre) {
+  const a = firebase.apps.find(x => x.name === 'kurulum') || firebase.initializeApp(FIREBASE_CONFIG, 'kurulum');
+  await a.auth().setPersistence(firebase.auth.Auth.Persistence.NONE); // yöneticinin kendi oturumu etkilenmez
+  const eposta = 'hizmetli-' + Date.now().toString(36) + PERSONEL_ALANI;
+  const k = await a.auth().createUserWithEmailAndPassword(eposta, sifre);
+  // Yetki bu belgeden okunur: yeni şifre belirlenince eski hesabın yetkisi hemen biter
+  await yoneticiApp().firestore().collection(AYARLAR).doc('personel').set({ uid: k.user.uid, eposta, tarih: Date.now() });
+  await a.auth().signOut();
+}
+
+// ============================================================
+// QR ETİKETLERİ
+// ============================================================
+const QR_KOD = { '1. Sınıflar': '1', '2. Sınıflar': '2', '3. Sınıflar': '3', '4. Sınıflar': '4', 'Anasınıfı': 'ana', 'Özel Eğitim': 'ozel', [DIGER_YER]: 'd' };
+const qrAdresi = (g, s) => location.origin + location.pathname.replace(/index\.html$/, '') + '?g=' + QR_KOD[g] + '&s=' + encodeURIComponent(s) + '#bildir';
+// Sayfa QR ile açıldıysa seçili gelecek yer; adres sonra temizlenir ki yenileyince tekrarlanmasın
+const QR_YER = (() => {
+  try {
+    const p = new URLSearchParams(location.search), g = Object.keys(QR_KOD).find(k => QR_KOD[k] === p.get('g')), s = (p.get('s') || '').trim().slice(0, 60);
+    if (!p.has('g')) return null;
+    history.replaceState(null, '', location.pathname + '#bildir');
+    return g && s && (g === DIGER_YER || BRANCHES.includes(s)) ? { grup: g, sube: s } : null;
+  } catch (e) { return null; }
+})();
+async function qrPdf(yerler, okul) {
+  await betikYukle(CDN + 'jspdf/2.5.1/jspdf.umd.min.js');
+  const { doc, F, t } = await pdfAc({ orientation: 'portrait' });
+  const G = 105, Y = 99; // A4'te 2 x 3 etiket
+  yerler.forEach(([g, s], n) => {
+    if (n && n % 6 === 0) doc.addPage();
+    const x = (n % 2) * G, y = Math.floor((n % 6) / 2) * Y, orta = x + G / 2;
+    doc.setDrawColor(190, 197, 210); doc.setLineWidth(.2); doc.setLineDashPattern([2, 2], 0); doc.rect(x, y, G, Y); doc.setLineDashPattern([], 0);
+    doc.setFillColor(27, 42, 78); doc.rect(x + 6, y + 6, G - 12, 24, 'F');
+    const ad = t(konum(g, s)); let boy = 40;
+    doc.setFont(F, 'bold'); doc.setTextColor(255, 255, 255); doc.setFontSize(boy);
+    while (doc.getTextWidth(ad) > G - 22 && boy > 10) { boy -= 1; doc.setFontSize(boy); }
+    doc.text(ad, orta, y + 18 + boy * .125, { align: 'center' });
+    const q = qrcode(0, 'M'); q.addData(qrAdresi(g, s)); q.make();
+    const m = q.getModuleCount(), k = 46 / m, sx = orta - 23, sy = y + 33;
+    doc.setFillColor(0, 0, 0);
+    for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) if (q.isDark(i, j)) { let u = 1; while (j + u < m && q.isDark(i, j + u)) u++; doc.rect(sx + j * k, sy + i * k, k * u + .02, k + .02, 'F'); j += u; }
+    doc.setTextColor(30, 38, 56); doc.setFontSize(12); doc.text(t('Arıza bildirmek için okutun'), orta, y + 86, { align: 'center' });
+    doc.setFont(F, 'normal'); doc.setFontSize(9); doc.setTextColor(90, 100, 120); doc.text(t(okul), orta, y + 92, { align: 'center' });
+  });
+  doc.save('QR_Etiketleri.pdf');
+}
+
+// ============================================================
 // ARIZA BİLDİRİM FORMU (öğretmen ve yönetici ortak, tek ekran)
 // ============================================================
-function ArizaFormu({ yonetici, user, kayitlar, bitti, takibeAl }) {
+function ArizaFormu({ yonetici, user, kayitlar, bitti, takibeAl, qr }) {
   const { bildir } = React.useContext(Kabuk);
   const turler = yonetici ? YONETICI_TURLERI : OGRETMEN_TURLERI;
   const eskiGrup = depo.al('ariza_grup'), eskiSube = depo.al('ariza_sube');
-  const [grup, setGrup] = useState(!yonetici && CATEGORIES.includes(eskiGrup) && eskiGrup !== DIGER_YER ? eskiGrup : '');
-  const [sube, setSube] = useState(!yonetici && BRANCHES.includes(eskiSube) ? eskiSube : '');
-  const [yer, setYer] = useState('');
+  const [grup, setGrup] = useState(qr ? qr.grup : !yonetici && CATEGORIES.includes(eskiGrup) && eskiGrup !== DIGER_YER ? eskiGrup : '');
+  const [sube, setSube] = useState(qr ? (qr.grup === DIGER_YER ? '' : qr.sube) : !yonetici && BRANCHES.includes(eskiSube) ? eskiSube : '');
+  const [yer, setYer] = useState(qr && qr.grup === DIGER_YER ? qr.sube : '');
   const [tur, setTur] = useState('');
   const [isim, setIsim] = useState(depo.al('ariza_isim') || '');
   const [not, setNot] = useState('');
@@ -1021,9 +1250,9 @@ function ArizaFormu({ yonetici, user, kayitlar, bitti, takibeAl }) {
       const kayit = await kayitEkle(db, kimlik.current, {
         date: yonetici ? tarih : bugun(), category: grup, branch, actionType: tur, notes: not.trim(),
         status: yonetici ? durum : YENI, submittedBy: yonetici ? 'Yönetici' : 'Öğretmen',
-        reporterName: yonetici ? 'Yönetici' : buyuk(isim), timestamp: Date.now(), image: fotolar,
+        reporterName: yonetici ? 'Yönetici' : buyuk(isim), timestamp: Date.now(), image: [], fotoSayi: fotolar.length,
         ...(yonetici ? {} : { uid: user.uid })
-      });
+      }, fotolar);
       kimlik.current = null;
       if (!yonetici) {
         depo.yaz('ariza_isim', buyuk(isim)); depo.yaz('ariza_grup', grup); depo.yaz('ariza_sube', sube);
@@ -1091,14 +1320,13 @@ function Asamalar({ r }) {
   return html`<ol className="asama">${adimlar.map(a => html`<li key=${a.ad} className=${a.gecti ? 'gecti' : ''}>${a.ad}<small>${a.alt}</small></li>`)}</ol>`;
 }
 function KendiKartim({ r, birak, ekle, ac }) {
-  const f = fotolari(r);
   return html`<article className="kart ic talep">
     <div style=${{ display: 'flex', gap: 12 }}><${Rozet} ikon=${turIkon(r.actionType)} /><div className="talep-govde"><div className="talep-bas"><b>${turAdi(r.actionType)}</b><${Durum} d=${durumu(r)} /></div>
       <div className="kunye"><span className="no">${r.takipNo || 'Numarasız'}</span><span>${konumu(r)}</span></div></div>
-      ${f.length > 0 && html`<button type="button" className="talep-foto" style=${{ border: 0, padding: 0 }} onClick=${() => ac(f[0])} aria-label="Fotoğrafı büyüt"><img src=${f[0]} alt="" />${f.length > 1 && html`<span>${f.length}</span>`}</button>`}</div>
+      <${FotoKutu} r=${r} ac=${ac} /></div>
     ${r.notes && html`<p style=${{ marginTop: 10, overflowWrap: 'anywhere' }}>${r.notes}</p>`}
     <${Asamalar} r=${r} />
-    ${r.yanit && html`<div className="yanit"><${Ikon} ad="kalem" boy=${18} /><div><b>Teknik ekibin notu</b>${r.yanitZamani && html`<span className="soluk kucuk"> ${zamanYaz(r.yanitZamani)}</span>`}<p>${r.yanit}</p></div></div>`}
+    ${notlari(r).length > 0 && html`<div className="yanit"><${Ikon} ad="kalem" boy=${18} /><div><b>Teknik ekibin notu</b><${NotListesi} r=${r} /></div></div>`}
     ${ekle && html`<button type="button" className="dugme ana tam" style=${{ marginTop: 14, marginBottom: 4 }} onClick=${ekle}>Taleplerime ekle</button>`}
     ${birak && html`<button type="button" className="dugme" style=${{ marginTop: 12 }} onClick=${birak}>Takibi bırak</button>`}
   </article>`;
@@ -1110,7 +1338,7 @@ function Taleplerim({ user, izlenen, izle, birak, ac }) {
   const [no, setNo] = useState('');
   const [sonuc, setSonuc] = useState(null); // null | 'araniyor' | 'yok' | 'hata' | kayıt
   useEffect(() => ogretmenApp().firestore().collection(KAYITLAR).where('uid', '==', user.uid).onSnapshot(
-    s => { const l = []; s.forEach(d => l.push({ ...d.data(), id: d.id })); setBenim(l); setHata(''); },
+    s => { const l = []; s.forEach(d => { const r = { ...d.data(), id: d.id }; if (!r.silindi) l.push(r); }); setBenim(l); setHata(''); },
     e => { console.error(e); setHata(hataMetni(e)); }), [user.uid]);
   useEffect(() => {
     const birakanlar = izlenen.map(id => ogretmenApp().firestore().collection(OZETLER).doc(id).onSnapshot(
@@ -1152,34 +1380,32 @@ function Taleplerim({ user, izlenen, izle, birak, ac }) {
 // ============================================================
 const ayniAcik = (r, kayitlar) => (acikMi(r) ? kayitlar.filter(x => x.id !== r.id && acikMi(x) && ayniAriza(x, r)) : []);
 
-function Ayrinti({ r, kayitlar, durumDegistir, notYaz, sil, ac, sec }) {
-  const [soru, setSoru] = useState(false);
+function Ayrinti({ r, kayitlar, durumDegistir, notEkle, notSil, sil, ac, sec, personel }) {
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState('');
-  const [yanit, setYanit] = useState(r.yanit || '');
-  useEffect(() => { setSoru(false); setHata(''); setYanit(r.yanit || ''); }, [r.id]);
-  const degisti = yanit.trim() !== (r.yanit || '');
+  const [yeniNot, setYeniNot] = useState('');
+  useEffect(() => { setHata(''); setYeniNot(''); }, [r.id]);
   const yap = async is => { setMesgul(true); setHata(''); try { await is(); } catch (e) { console.error(e); setHata(hataMetni(e)); } setMesgul(false); };
-  const ayni = ayniAcik(r, kayitlar), f = fotolari(r);
+  const ayni = ayniAcik(r, kayitlar), dolu = yeniNot.trim();
   return html`<div className="ayrinti">
     <div className="ayrinti-bas"><${Rozet} ikon=${turIkon(r.actionType)} /><div><span className="yer">${konumu(r)}</span><h2>${turAdi(r.actionType)}</h2></div></div>
-    <div className="durum-sec" role="group" aria-label="Durum">${DURUMLAR.map(d => html`<button type="button" key=${d} className=${DURUM_BILGI[d].sinif} disabled=${mesgul} aria-pressed=${durumu(r) === d} onClick=${() => durumu(r) !== d && yap(() => durumDegistir(r, d, degisti ? yanit.trim() : undefined))}><${Ikon} ad=${DURUM_BILGI[d].ikon} boy=${17} />${DURUM_BILGI[d].ad}</button>`)}</div>
+    <div className="durum-sec" role="group" aria-label="Durum">${DURUMLAR.map(d => html`<button type="button" key=${d} className=${DURUM_BILGI[d].sinif} disabled=${mesgul} aria-pressed=${durumu(r) === d} onClick=${() => durumu(r) !== d && yap(async () => { await durumDegistir(r, d, dolu); setYeniNot(''); })}><${Ikon} ad=${DURUM_BILGI[d].ikon} boy=${17} />${DURUM_BILGI[d].ad}</button>`)}</div>
     <p className="ayrinti-not" tabIndex="0">${r.notes}</p>
-    <form className="yanit-yaz" onSubmit=${e => { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); yap(() => notYaz(r, yanit.trim())); }}>
-      <${Alan} ad="Öğretmene not"><textarea rows="2" maxLength="400" autoCapitalize="sentences" value=${yanit} onChange=${e => ilkHarfBuyuk(e, setYanit)} placeholder="Parça sipariş edildi, cuma takılacak" /><//>
-      <button type="submit" className="dugme ana" disabled=${mesgul || !degisti}>Kaydet</button>
-      <small className="soluk">Öğretmen bunu takip ekranında görür. Kişisel bilgi yazmayın.</small></form>
+    ${!personel && html`<form className="yanit-yaz" onSubmit=${e => { e.preventDefault(); if (dolu) yap(async () => { await notEkle(r, dolu); setYeniNot(''); }); }}>
+      <${Alan} ad="Öğretmene not"><textarea rows="1" maxLength="400" autoCapitalize="sentences" value=${yeniNot} onChange=${e => ilkHarfBuyuk(e, setYeniNot)} placeholder="Parça sipariş edildi" /><//>
+      <button type="submit" className="dugme ana" disabled=${mesgul || !dolu}>Kaydet</button></form>`}
+    <${NotListesi} r=${r} sil=${personel ? null : i => yap(() => notSil(r, i))} />
+    ${!personel && !notlari(r).length && html`<p className="soluk kucuk">Notları öğretmen takip ekranında görür. Kişisel bilgi yazmayın.</p>`}
     ${hata && html`<${Uyari} hata=${true}>${hata}<//>`}
-    ${f.length > 0 && html`<div className="foto-sira">${f.map((x, i) => html`<button type="button" key=${i} onClick=${() => ac(x)} aria-label=${'Fotoğraf ' + (i + 1) + ' büyüt'}><img src=${x} alt="" /></button>`)}</div>`}
+    <${FotoSirasi} r=${r} ac=${ac} gorevli=${true} />
     <dl className="bilgi"><div><dt>Bildiren</dt><dd>${r.reporterName || 'Yönetici'}</dd></div><div><dt>Tarih</dt><dd>${tarihYaz(r.date)}</dd></div><div><dt>Takip no</dt><dd>${r.takipNo || 'Yok'}</dd></div>
-      <div><dt>${acikMi(r) ? 'Bekleme' : 'Çözülme'}</dt><dd>${acikMi(r) ? (yasi(r) ? yasi(r) + ' gün' : 'Bugün') : zamanYaz(r.cozulmeZamani) || '-'}</dd></div></dl>
-    ${soru ? html`<div className="sil-sor" role="alert"><b>Kalıcı olarak silinsin mi?</b><button type="button" className="dugme sil" disabled=${mesgul} onClick=${() => yap(() => sil(r))}>Sil</button><button type="button" className="dugme" onClick=${() => setSoru(false)}>Vazgeç</button></div>`
-      : html`<div className="ayrinti-alt">${ayni.length > 0 ? html`<button type="button" className="dugme" onClick=${() => sec(ayni[0].id)}><${Ikon} ad="uyari" boy=${17} />${ayni.length} benzer açık kayıt</button>` : html`<span></span>`}<button type="button" className="dugme sil" onClick=${() => setSoru(true)}><${Ikon} ad="cop" boy=${17} />Kaydı sil</button></div>`}
+      <div><dt>${acikMi(r) ? 'Bekleme' : 'Çözülme'}</dt><dd>${acikMi(r) ? (yasi(r) ? yasi(r) + ' gün' : 'Bugün') : zamanYaz(r.cozulmeZamani) || '-'}${r.sonIslem === 'Personel' && durumu(r) !== YENI && html`<small className="soluk"> (personel)</small>`}</dd></div></dl>
+    ${(ayni.length > 0 || !personel) && html`<div className="ayrinti-alt">${ayni.length > 0 ? html`<button type="button" className="dugme" onClick=${() => sec(ayni[0].id)}><${Ikon} ad="uyari" boy=${17} />${ayni.length} benzer açık kayıt</button>` : html`<span></span>`}${!personel && html`<button type="button" className="dugme sil" disabled=${mesgul} onClick=${() => yap(() => sil(r))}><${Ikon} ad="cop" boy=${17} />Çöpe at</button>`}</div>`}
   </div>`;
 }
 
 const genisMi = () => window.matchMedia('(min-width: 960px)').matches;
-function Talepler({ kayitlar, durumDegistir, notYaz, sil, ac, secili, setSecili, suzgec, setSuzgec, arama, setArama }) {
+function Talepler({ kayitlar, durumDegistir, notEkle, notSil, personel, sil, ac, secili, setSecili, suzgec, setSuzgec, arama, setArama }) {
   const { bildir } = React.useContext(Kabuk);
   const [adet, setAdet] = useState(40);
   const [genis, setGenis] = useState(genisMi());
@@ -1198,18 +1424,18 @@ function Talepler({ kayitlar, durumDegistir, notYaz, sil, ac, secili, setSecili,
   }, [kayitlar, suzgec, arama]);
   const r = kayitlar.find(x => x.id === secili) || null;
   const hizli = async (k, d) => { setMesgul(k.id); try { await durumDegistir(k, d); } catch (e) { console.error(e); bildir(hataMetni(e)); } setMesgul(''); };
-  const ayrinti = r && html`<${Ayrinti} r=${r} kayitlar=${kayitlar} durumDegistir=${durumDegistir} notYaz=${notYaz} sil=${sil} ac=${ac} sec=${setSecili} />`;
+  const ayrinti = r && html`<${Ayrinti} r=${r} kayitlar=${kayitlar} durumDegistir=${durumDegistir} notEkle=${notEkle} notSil=${notSil} personel=${personel} sil=${sil} ac=${ac} sec=${setSecili} />`;
   const ust = html`<div><div className="sayac" role="group" aria-label="Duruma göre süz">${[[YENI, 'Yeni', say(YENI)], [BEKLE, 'Bekleyen', say(BEKLE)], [TAMAM, 'Çözülen', say(TAMAM)], ['hepsi', 'Tümü', kayitlar.length]].map(([k, ad, n]) =>
       html`<button type="button" key=${k} aria-pressed=${suzgec === k} onClick=${() => setSuzgec(k)}><b>${n}</b>${ad}</button>`)}</div>
     <div className="ara talepler-ara"><${Ikon} ad="ara" /><input type="search" aria-label="Kayıtlarda ara" placeholder="Sınıf, sorun, kişi veya takip no" value=${arama} onChange=${e => setArama(e.target.value)} /></div></div>`;
   return html`<${Sayfa} baslik="Talepler" ust=${ust}><div className="talepler">
     ${liste.length === 0
       ? html`<div className="kart bos"><span className="rozet"><${Ikon} ad=${arama ? 'ara' : 'tik'} boy=${36} /></span><h2>${arama ? 'Aramayla eşleşen kayıt yok' : suzgec === YENI ? 'Yeni talep yok' : 'Bu bölümde kayıt yok'}</h2><p className="soluk">${arama ? 'Başka bir sözcük deneyin veya tüm kayıtlarda arayın.' : 'Yeni bir arıza bildirildiğinde burada görünür.'}</p>${suzgec !== 'hepsi' && html`<button type="button" className="dugme" onClick=${() => setSuzgec('hepsi')}>${arama ? 'Tüm kayıtlarda ara' : 'Tüm kayıtları göster'}</button>`}</div>`
-      : html`<ul className="liste">${liste.slice(0, adet).map(k => { const c = ayniAcik(k, kayitlar).length, f = fotolari(k), y = yasi(k), d = durumu(k); return html`<li key=${k.id} className=${'kart talep' + (genis && secili === k.id ? ' secili' : '')}>
+      : html`<ul className="liste">${liste.slice(0, adet).map(k => { const c = ayniAcik(k, kayitlar).length, f = fotoSay(k), y = yasi(k), d = durumu(k); return html`<li key=${k.id} className=${'kart talep' + (genis && secili === k.id ? ' secili' : '')}>
         <button type="button" className="talep-ana kayit" onClick=${() => setSecili(k.id)}><${Rozet} ikon=${turIkon(k.actionType)} boy=${21} />
           <span className="talep-govde"><span className="talep-bas"><span className="yer">${konumu(k)}</span><b>${turAdi(k.actionType)}</b></span>
             <span className="talep-not">${k.notes}</span>
-            <span className="kunye">${suzgec === 'hepsi' && html`<span className=${'nokta ' + DURUM_BILGI[d].sinif}>${DURUM_BILGI[d].ad}</span>`}<span className=${acikMi(k) && y > GECIKME_GUN ? 'ikaz' : ''}>${neZaman(k)}</span>${f.length > 0 && html`<span className="ikonlu"><${Ikon} ad="resim" boy=${14} />${f.length}</span>`}${k.yanit && html`<span className="ikonlu" title="Not yazıldı"><${Ikon} ad="kalem" boy=${14} /></span>`}${c > 0 && html`<span className="ikaz">Mükerrer</span>`}<span>${k.reporterName || 'Yönetici'}</span></span></span></button>
+            <span className="kunye">${suzgec === 'hepsi' && html`<span className=${'nokta ' + DURUM_BILGI[d].sinif}>${DURUM_BILGI[d].ad}</span>`}<span className=${acikMi(k) && y > GECIKME_GUN ? 'ikaz' : ''}>${neZaman(k)}</span>${f > 0 && html`<span className="ikonlu"><${Ikon} ad="resim" boy=${14} />${f}</span>`}${notlari(k).length > 0 && html`<span className="ikonlu" title="Not yazıldı"><${Ikon} ad="kalem" boy=${14} /></span>`}${c > 0 && html`<span className="ikaz">Mükerrer</span>`}<span>${k.reporterName || 'Yönetici'}</span></span></span></button>
         ${acikMi(k) && html`<div className="islem">${d === YENI && html`<button type="button" className="bk" disabled=${mesgul === k.id} onClick=${() => hizli(k, BEKLE)} aria-label=${konumu(k) + ': parça bekliyor yap'} title="Parça bekliyor"><${Ikon} ad="saat" boy=${21} /><span>Bekliyor</span></button>`}<button type="button" className="ok" disabled=${mesgul === k.id} onClick=${() => hizli(k, TAMAM)} aria-label=${konumu(k) + ': çözüldü yap'} title="Çözüldü"><${Ikon} ad="tik" boy=${21} /><span>Çözüldü</span></button></div>`}</li>`; })}
         ${liste.length > adet && html`<li><button type="button" className="dugme tam" onClick=${() => setAdet(a => a + 40)}>${Math.min(40, liste.length - adet)} kayıt daha göster</button></li>`}</ul>`}
     <aside className="kart ayrinti-yan" aria-label="Seçili kayıt">${genis && (ayrinti || html`<div className="bos"><span className="rozet"><${Ikon} ad="liste" boy=${36} /></span><h2>Bir kayıt seçin</h2><p className="soluk">Fotoğrafları ve ayrıntıları burada açılır.</p></div>`)}</aside>
@@ -1290,7 +1516,7 @@ function indir(blob, ad) {
 const KR = { lacivert: '1B2A4E', koyu: '3C4A6B', acik: 'E9EDF5', serit: 'F6F8FB', cizgi: 'B9C2D3', metin: '1E2638', soluk: '5A6478' };
 const DR = { [YENI]: ['FBE3EC', '9C1149'], [BEKLE]: ['FDEFD2', '7A4300'], [TAMAM]: ['DDF1E6', '0E5C3B'] };
 const LISTE_BASLIK = ['Takip No', 'Tarih', 'Yer', 'Arıza Türü', 'Açıklama', 'Bildiren', 'Durum', 'Çözülme', 'Teknik Ekip Notu'];
-const listeSatiri = r => [r.takipNo || '-', tarihYaz(r.date), konumu(r), turAdi(r.actionType), r.notes || '', r.reporterName || 'Yönetici', DURUM_BILGI[durumu(r)].ad, zamanYaz(r.cozulmeZamani) || '-', r.yanit || ''];
+const listeSatiri = r => [r.takipNo || '-', tarihYaz(r.date), konumu(r), turAdi(r.actionType), r.notes || '', r.reporterName || 'Yönetici', DURUM_BILGI[durumu(r)].ad, zamanYaz(r.cozulmeZamani) || '-', notlari(r).map(n => n.metin).join('\n')];
 function raporOzeti(l) {
   const say = d => l.filter(r => durumu(r) === d).length, n = l.length;
   const sureli = l.filter(r => durumu(r) === TAMAM && r.cozulmeZamani && r.timestamp && r.cozulmeZamani >= r.timestamp);
@@ -1373,26 +1599,31 @@ async function excelYap(liste, b) {
     });
     const [zemin, on] = DR[durumu(r)] || DR[TAMAM], h = satir.getCell(7);
     h.fill = dolgu(zemin); h.font = yazi({ size: 10.5, bold: true, color: renk(on) });
-    satir.height = Math.max(18, 15 * Math.max(Math.ceil(s[4].length / 50), Math.ceil(s[8].length / 35), Math.ceil(s[5].length / 21), 1) + 4);
+    satir.height = Math.max(18, 15 * Math.max(Math.ceil(s[4].length / 50), s[8].split('\n').reduce((t, x) => t + Math.ceil(x.length / 35), 0), Math.ceil(s[5].length / 21), 1) + 4);
   });
   ws.autoFilter = { from: 'A6', to: 'I' + (liste.length + 6) };
   indir(new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'Ariza_Raporu_' + bugun() + '.xlsx');
 }
 
-async function pdfYap(liste, b) {
-  await betikYukle(CDN + 'jspdf/2.5.1/jspdf.umd.min.js');
-  await betikYukle(CDN + 'jspdf-autotable/3.8.1/jspdf.plugin.autotable.min.js');
+// Türkçe yazı tipiyle boş PDF açar (rapor ve QR etiketleri ortak)
+async function pdfAc(secenek) {
   // Türkçe harfler için Roboto; indirilemezse harfler sadeleştirilir (ş -> s)
   let vfs = null;
   try { await betikYukle(CDN + 'pdfmake/0.2.7/vfs_fonts.js'); vfs = window.pdfMake && window.pdfMake.vfs; } catch (e) {}
-  const doc = new jspdf.jsPDF({ orientation: 'landscape', compress: true }), o = raporOzeti(liste), logo = await raporLogosu(b.logo);
+  const doc = new jspdf.jsPDF({ ...secenek, compress: true });
   const turkce = !!(vfs && vfs['Roboto-Regular.ttf'] && vfs['Roboto-Medium.ttf']);
   if (turkce) {
     doc.addFileToVFS('R.ttf', vfs['Roboto-Regular.ttf']); doc.addFont('R.ttf', 'Roboto', 'normal');
     doc.addFileToVFS('M.ttf', vfs['Roboto-Medium.ttf']); doc.addFont('M.ttf', 'Roboto', 'bold');
   }
-  const F = turkce ? 'Roboto' : 'helvetica', G = 297, Y = 210, K = 14;
   const t = s => (turkce ? String(s) : String(s).replace(/[çğıöşüâîûÇĞİÖŞÜ]/g, c => TR_HARF[c] || { 'Ç': 'C', 'Ğ': 'G', 'İ': 'I', 'Ö': 'O', 'Ş': 'S', 'Ü': 'U' }[c]));
+  return { doc, t, F: turkce ? 'Roboto' : 'helvetica' };
+}
+
+async function pdfYap(liste, b) {
+  await betikYukle(CDN + 'jspdf/2.5.1/jspdf.umd.min.js');
+  await betikYukle(CDN + 'jspdf-autotable/3.8.1/jspdf.plugin.autotable.min.js');
+  const { doc, F, t } = await pdfAc({ orientation: 'landscape' }), o = raporOzeti(liste), logo = await raporLogosu(b.logo), G = 297, Y = 210, K = 14;
   const rgb = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
   const yaz = (s, x, y, boy, renk, kalin, ek) => { doc.setFont(F, kalin ? 'bold' : 'normal'); doc.setFontSize(boy); doc.setTextColor(...rgb(renk)); doc.text(t(s), x, y, ek); };
   const cizgi = (y, renk, kal, x1 = K, x2 = G - K) => { doc.setDrawColor(...rgb(renk)); doc.setLineWidth(kal); doc.line(x1, y, x2, y); };
@@ -1497,6 +1728,7 @@ function girisHatasi(e) {
   return 'Giriş yapılamadı (' + ((e && e.code) || 'bilinmiyor') + '). Yeniden deneyin.';
 }
 function Giris({ kapat }) {
+  const [kim, setKim] = useState('yonetici');
   const [eposta, setEposta] = useState(depo.al('ariza_eposta') || '');
   const [sifre, setSifre] = useState('');
   const [hatirla, setHatirla] = useState(true);
@@ -1508,13 +1740,19 @@ function Giris({ kapat }) {
     e.preventDefault();
     setMesgul(true); setHata(''); setBilgi(''); sesiHazirla();
     try {
+      let adres = eposta.trim();
+      if (kim === 'personel') {
+        const p = await ogretmenApp().firestore().collection(AYARLAR).doc('personel').get();
+        if (!p.exists) { setHata('Personel girişi henüz açılmamış. Yönetici, Ayarlar > Personel girişi bölümünden şifre belirlemeli.'); setMesgul(false); return; }
+        adres = p.data().eposta;
+      }
       const P = firebase.auth.Auth.Persistence;
       try { await auth.setPersistence(hatirla ? P.LOCAL : P.SESSION); } catch (x) { await auth.setPersistence(P.NONE); }
       depo.yaz('ariza_gorunum', null);
-      await auth.signInWithEmailAndPassword(eposta.trim(), sifre);
-      depo.yaz('ariza_eposta', hatirla ? eposta.trim() : null); depo.yaz('ariza_hatirla', hatirla ? '1' : null);
+      await auth.signInWithEmailAndPassword(adres, sifre);
+      if (kim === 'yonetici') depo.yaz('ariza_eposta', hatirla ? adres : null); depo.yaz('ariza_hatirla', hatirla ? '1' : null);
       kapat();
-    } catch (x) { console.warn(x); setHata(girisHatasi(x)); setSifre(''); setMesgul(false); }
+    } catch (x) { console.warn(x); setHata(kim === 'personel' ? girisHatasi(x).replace('E-posta veya şifre', 'Şifre') : girisHatasi(x)); setSifre(''); setMesgul(false); }
   };
   const sifirla = async () => {
     setHata(''); setBilgi('');
@@ -1522,21 +1760,95 @@ function Giris({ kapat }) {
     try { await auth.sendPasswordResetEmail(eposta.trim()); } catch (x) { if (!/user-not-found/.test(x.code || '')) { setHata(girisHatasi(x)); return; } }
     setBilgi('Bu adrese kayıtlı bir hesap varsa sıfırlama bağlantısı gönderildi. Gereksiz klasörüne de bakın.');
   };
-  return html`<${Pencere} baslik="Yönetici girişi" sinif="ustte" kapat=${kapat}><form className="form" onSubmit=${gir}>
-    <label className="alan"><span>E-posta</span><input type="email" autoComplete="username" value=${eposta} onChange=${e => setEposta(e.target.value)} autoFocus=${!eposta} required /></label>
+  return html`<${Pencere} baslik="Görevli girişi" sinif="ustte" kapat=${kapat}><form className="form" onSubmit=${gir}>
+    <div className="sekme hep" role="group" aria-label="Kim giriyor">${[['yonetici', 'Yönetici'], ['personel', 'Personel']].map(([k, y]) => html`<button type="button" key=${k} aria-pressed=${kim === k} onClick=${() => { setKim(k); setHata(''); setBilgi(''); setSifre(''); }}>${y}</button>`)}</div>
+    ${kim === 'yonetici' && html`<label className="alan"><span>E-posta</span><input type="email" autoComplete="username" value=${eposta} onChange=${e => setEposta(e.target.value)} autoFocus=${!eposta} required /></label>`}
     <label className="alan"><span>Şifre</span><input type="password" autoComplete="current-password" value=${sifre} onChange=${e => { setSifre(e.target.value); setHata(''); }} autoFocus=${!!eposta} required /></label>
     ${hata && html`<${Uyari} hata=${true}>${hata}<//>`}
     ${bilgi && html`<p role="status">${bilgi}</p>`}
     <label className="onay"><input type="checkbox" checked=${hatirla} onChange=${e => setHatirla(e.target.checked)} />Beni hatırla, bir daha şifre sorma</label>
     <button type="submit" className="dugme ana tam" disabled=${mesgul}>${mesgul ? 'Giriş yapılıyor...' : 'Giriş yap'}</button>
-    <button type="button" className="dugme tam" onClick=${sifirla}>Şifremi unuttum</button>
+    ${kim === 'yonetici' ? html`<button type="button" className="dugme tam" onClick=${sifirla}>Şifremi unuttum</button>` : html`<p className="soluk kucuk">Şifreyi unuttuysanız yöneticiden yenisini isteyin.</p>`}
   </form><//>`;
 }
 // Açılır bölüm: bir seferde yalnızca biri açık kalır, içerik ancak açılınca oluşturulur
 const Bolum = ({ k, acik, setAcik, ikon, ad, alt, children }) => html`<section className=${'kart bolum' + (acik === k ? ' acik' : '')}>
   <button type="button" className="bolum-bas" aria-expanded=${acik === k} onClick=${() => setAcik(acik === k ? '' : k)}><span className="rozet"><${Ikon} ad=${ikon} boy=${20} /></span><span className="bolum-ad"><b>${ad}</b><small>${alt}</small></span><${Ikon} ad="ok" boy=${20} /></button>
   ${acik === k && html`<div className="bolum-ic">${children}</div>`}</section>`;
-function Ayarlar({ kaydet, bildirim, cikis }) {
+function PersonelAyar() {
+  const { bildir } = React.useContext(Kabuk);
+  const [hesap, setHesap] = useState(undefined);
+  const [sifre, setSifre] = useState('');
+  const [mesgul, setMesgul] = useState(false);
+  const [hata, setHata] = useState('');
+  const belge = () => yoneticiApp().firestore().collection(AYARLAR).doc('personel');
+  useEffect(() => belge().onSnapshot(d => setHesap(d.exists ? d.data() : null), e => { console.error(e); setHesap(null); }), []);
+  const belirle = async e => {
+    e.preventDefault(); setHata('');
+    if (sifre.length < 8) { setHata('Şifre en az 8 karakter olmalı.'); return; }
+    setMesgul(true);
+    try { await personelSifresiBelirle(sifre); setSifre(''); bildir('Personel şifresi kaydedildi'); }
+    catch (x) { console.error(x); setHata(/admin-restricted|operation-not-allowed/.test(x.code || '') ? 'Firebase yeni hesap açmaya izin vermiyor. Firebase Console > Authentication > Settings > User actions bölümünde "Enable create (sign-up)" açık olmalı.' : /weak-password/.test(x.code || '') ? 'Şifre çok zayıf. Harf ve rakamı birlikte kullanın.' : hataMetni(x)); }
+    setMesgul(false);
+  };
+  const kapat = async () => { try { await belge().delete(); bildir('Personel girişi kapatıldı'); } catch (x) { console.error(x); setHata(hataMetni(x)); } };
+  return html`<form className="form" onSubmit=${belirle}>
+    <p className="kucuk soluk">Personel talepleri görür, "Bekliyor" ve "Çözüldü" işaretler. Silemez, not yazamaz, diğer sayfaları göremez.</p>
+    <${Alan} ad=${hesap ? 'Yeni şifre' : 'Personel şifresi'}><input type="text" autoComplete="off" autoCapitalize="none" value=${sifre} onChange=${e => setSifre(e.target.value)} /><//>
+    ${hata && html`<${Uyari} hata=${true}>${hata}<//>`}
+    <button type="submit" className="dugme ana tam" disabled=${mesgul || hesap === undefined}>${mesgul ? 'Kaydediliyor...' : hesap ? 'Şifreyi değiştir' : 'Personel girişini aç'}</button>
+    ${hesap && html`<p className="kucuk soluk">Giriş ${zamanYaz(hesap.tarih)} tarihinde açıldı. Şifre değişince personelin açık oturumları da kapanır.</p>`}
+    ${hesap && html`<button type="button" className="dugme sil tam" onClick=${kapat}>Personel girişini kapat</button>`}</form>`;
+}
+function QrAyar({ kayitlar }) {
+  const { ayar, bildir } = React.useContext(Kabuk);
+  const [grup, setGrup] = useState(CATEGORIES[0]);
+  const [secim, setSecim] = useState(() => {
+    try { const k = JSON.parse(depo.al('ariza_qr') || 'null'); if (k && typeof k === 'object') return k; } catch (e) {}
+    const o = {};
+    kayitlar.forEach(r => { if (r.category !== DIGER_YER && BRANCHES.includes(r.branch)) { o[r.category] = o[r.category] || []; if (!o[r.category].includes(r.branch)) o[r.category].push(r.branch); } });
+    return o;
+  });
+  const [diger, setDiger] = useState(depo.al('ariza_qr_diger') || '');
+  const [mesgul, setMesgul] = useState(false);
+  const yaz = o => { setSecim(o); depo.yaz('ariza_qr', JSON.stringify(o)); };
+  const siniflar = CATEGORIES.filter(c => c !== DIGER_YER), secili = g => (Array.isArray(secim[g]) ? secim[g] : []);
+  const yerler = [...siniflar.flatMap(g => BRANCHES.filter(b => secili(g).includes(b)).map(b => [g, b])), ...[...new Set(diger.split(',').map(x => x.trim().slice(0, 60)).filter(Boolean))].map(x => [DIGER_YER, x])];
+  const yap = async () => { setMesgul(true); try { await qrPdf(yerler, okulAdi(ayar)); bildir('QR etiketleri indirildi'); } catch (e) { console.error(e); bildir('Etiketler hazırlanamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'); } setMesgul(false); };
+  return html`<div className="form">
+    <p className="kucuk soluk">Öğretmen etiketi okutunca form o sınıf seçili açılır. Sınıfları seçin, PDF'i yazdırıp kapılara asın.</p>
+    <${Alan} ad="Sınıf" sinif="sec"><select value=${grup} onChange=${e => setGrup(e.target.value)}>${siniflar.map(c => html`<option key=${c} value=${c}>${c + (secili(c).length ? ' (' + secili(c).length + ' seçili)' : '')}</option>`)}</select><//>
+    <div className="subeler" role="group" aria-label="Şubeler">${BRANCHES.map(b => html`<button type="button" key=${b} aria-pressed=${secili(grup).includes(b)} onClick=${() => yaz({ ...secim, [grup]: secili(grup).includes(b) ? secili(grup).filter(x => x !== b) : [...secili(grup), b] })}>${b}</button>`)}</div>
+    <${Alan} ad="Diğer yerler (virgülle ayırın)"><input type="text" value=${diger} onChange=${e => { setDiger(e.target.value); depo.yaz('ariza_qr_diger', e.target.value); }} placeholder="Kütüphane, Konferans Salonu" /><//>
+    <button type="button" className="dugme ana tam" disabled=${!yerler.length || mesgul} onClick=${yap}>${mesgul ? 'Hazırlanıyor...' : yerler.length ? yerler.length + ' etiketi PDF indir' : 'Önce şube seçin'}</button></div>`;
+}
+function CopAyar({ cop, geriAl }) {
+  const { bildir } = React.useContext(Kabuk);
+  const [soru, setSoru] = useState(false);
+  const [mesgul, setMesgul] = useState(false);
+  const yap = async (f, ok) => { setMesgul(true); try { await f(); if (ok) bildir(ok); } catch (e) { console.error(e); bildir(hataMetni(e)); } setMesgul(false); setSoru(false); };
+  if (!cop.length) return html`<p className="soluk">Çöp kutusu boş. Attığınız kayıtlar ${COP_GUN} gün burada bekler.</p>`;
+  return html`<div className="form"><p className="kucuk soluk">${COP_GUN} günü dolan kayıtlar fotoğraflarıyla birlikte kalıcı silinir.</p>
+    <ul className="cop-liste">${cop.map(r => html`<li key=${r.id}><${Rozet} ikon=${turIkon(r.actionType)} kck=${true} /><span><b>${konumu(r)}, ${turAdi(r.actionType)}</b><small>${Math.max(0, COP_GUN - Math.floor((Date.now() - r.silindi) / 86400000))} gün kaldı</small></span><button type="button" className="dugme" disabled=${mesgul} onClick=${() => yap(() => geriAl(r))}>Geri al</button></li>`)}</ul>
+    ${soru ? html`<div className="sil-sor" role="alert"><b>${cop.length} kayıt kalıcı silinsin mi?</b><button type="button" className="dugme sil" disabled=${mesgul} onClick=${() => yap(() => kalicisil(cop), 'Çöp kutusu boşaltıldı')}>Sil</button><button type="button" className="dugme" onClick=${() => setSoru(false)}>Vazgeç</button></div>` : html`<button type="button" className="dugme sil tam" onClick=${() => setSoru(true)}>Çöp kutusunu boşalt</button>`}</div>`;
+}
+function YedekAyar({ kayitlar, cop, yaz }) {
+  const { ayar, bildir } = React.useContext(Kabuk);
+  const [is, setIs] = useState('');
+  const [bekleyen, setBekleyen] = useState(null); // seçilen saklama süresi, onay bekliyor
+  const tumu = [...kayitlar, ...cop];
+  const yap = async (f, ok) => { setIs('Hazırlanıyor'); try { bildir(ok(await f(d => setIs(d)))); } catch (e) { console.error(e); bildir(e && e.yazi ? e.yazi : hataMetni(e)); } setIs(''); };
+  const sure = async ay => { setBekleyen(null); if (await yaz({ fotoSaklama: ay }, 'Saklama süresi kaydedildi')) { const l = suresiDolan(kayitlar, ay); if (l.length) await yap(() => fotoTemizle(l), () => l.length + ' kaydın fotoğrafları silindi'); } };
+  const n = bekleyen === null ? 0 : suresiDolan(kayitlar, bekleyen).length;
+  return html`<div className="form">
+    <button type="button" className="dugme ana tam" disabled=${!!is} onClick=${() => yap(d => yedekAl(tumu, d), x => x + ' kayıt yedeklendi')}>${is || 'Yedek indir'}</button>
+    <label className="dugme tam dosya">Yedekten geri yükle<input type="file" accept=".json,application/json" aria-label="Yedekten geri yükle" disabled=${!!is} onChange=${e => { const d = e.target.files[0]; e.target.value = ''; if (d) yap(x => yedekYukle(d, tumu, x), x => (x ? x + ' eksik kayıt geri yüklendi' : 'Eksik kayıt yok, bir şey değişmedi')); }} /></label>
+    <p className="kucuk soluk">Yedekte kayıtlar ve fotoğraflar bulunur; öğretmen adları da içinde olduğu için güvenli bir yerde saklayın. Geri yükleme yalnızca eksik kayıtları ekler.</p>
+    <${Alan} ad="Çözülen işlerin fotoğrafını sakla" sinif="sec"><select value=${bekleyen === null ? ayar.fotoSaklama : bekleyen} disabled=${!!is} onChange=${e => { const ay = Number(e.target.value); if (suresiDolan(kayitlar, ay).length) setBekleyen(ay); else sure(ay); }}>${SAKLAMA.map(([k, y]) => html`<option key=${k} value=${k}>${y}</option>`)}</select><//>
+    ${bekleyen !== null && html`<div className="sil-sor" role="alert"><b>${n} kaydın fotoğrafları silinecek</b><button type="button" className="dugme sil" onClick=${() => sure(bekleyen)}>Sil</button><button type="button" className="dugme" onClick=${() => setBekleyen(null)}>Vazgeç</button></div>`}
+    <p className="kucuk soluk">Süre dolunca yalnızca fotoğraflar silinir, kayıt kalır.</p></div>`;
+}
+function Ayarlar({ kaydet, bildirim, cikis, kayitlar, cop, geriAl }) {
   const { ayar, bildir } = React.useContext(Kabuk);
   const [ad, setAd] = useState(ayar.schoolName);
   const [alt, setAlt] = useState(ayar.schoolSubtitle);
@@ -1574,6 +1886,10 @@ function Ayarlar({ kaydet, bildirim, cikis }) {
       <button type="submit" className="dugme ana tam">Kaydet</button></form><//>
     <${Bolum} k="bildirim" ...${b} ikon="zil" ad="Bildirim" alt=${bildirim.acik ? 'Bu cihazda açık' : 'Bu cihazda kapalı'}>
       <label className="anahtar"><span>Yeni talep gelince uyar<small>Uygulama açıkken ses çalar ve bildirim gösterir.</small></span><input type="checkbox" role="switch" checked=${bildirim.acik} onChange=${bildirim.degistir} /></label><//>
+    <${Bolum} k="personel" ...${b} ikon="kalkan" ad="Personel girişi" alt="Hizmetli yalnızca talepleri görür"><${PersonelAyar} /><//>
+    <${Bolum} k="qr" ...${b} ikon="harita" ad="QR etiketleri" alt="Sınıf kapıları için"><${QrAyar} kayitlar=${kayitlar} /><//>
+    <${Bolum} k="cop" ...${b} ikon="cop" ad="Çöp kutusu" alt=${cop.length ? cop.length + ' kayıt' : 'Boş'}><${CopAyar} cop=${cop} geriAl=${geriAl} /><//>
+    <${Bolum} k="yedek" ...${b} ikon="indir" ad="Yedek ve fotoğraflar" alt="Yedek al, eski fotoğrafları temizle"><${YedekAyar} kayitlar=${kayitlar} cop=${cop} yaz=${yaz} /><//>
     <${Bolum} k="sifre" ...${b} ikon="kilit" ad="Şifre değiştir" alt=${kisi ? kisi.email : ''}><form className="form" onSubmit=${sifreDegistir}>
       <input type="text" autoComplete="username" value=${kisi ? kisi.email : ''} readOnly=${true} hidden=${true} />
       <${Alan} ad="Şu anki şifre"><input type="password" autoComplete="current-password" value=${s0} onChange=${e => setS0(e.target.value)} required /><//>
@@ -1601,6 +1917,7 @@ function kurulumAdimlari() {
 // ANA UYGULAMA
 // ============================================================
 const SAYFALAR = {
+  personel: [['talepler', 'Talepler', 'liste']],
   ogretmen: [['bildir', 'Arıza bildir', 'bildir'], ['taleplerim', 'Taleplerim', 'fis']],
   yonetici: [['talepler', 'Talepler', 'liste'], ['istatistik', 'İstatistik', 'grafik'], ['kayit', 'Kayıt ekle', 'bildir'], ['rapor', 'Rapor', 'rapor'], ['ayarlar', 'Ayarlar', 'ayar']]
 };
@@ -1621,12 +1938,16 @@ function App() {
   const [cevrimici, setCevrimici] = useState(navigator.onLine);
   const [yUser, setYUser] = useState(undefined); // undefined: henüz bilinmiyor, null: yönetici girişi yok
   const [yetkisiz, setYetkisiz] = useState(false);
-  const [gorunum, setGorunum] = useState(depo.al('ariza_gorunum') === 'ogretmen' ? 'ogretmen' : 'yonetici');
-  const rol = yUser && gorunum === 'yonetici' ? 'yonetici' : 'ogretmen';
+  const [gorunum, setGorunum] = useState(QR_YER || depo.al('ariza_gorunum') === 'ogretmen' ? 'ogretmen' : 'yonetici'); // QR her zaman bildirim formunu açar
+  const rol = !(yUser && gorunum === 'yonetici') ? 'ogretmen' : personelMi(yUser) ? 'personel' : 'yonetici';
+  const gorevli = rol !== 'ogretmen'; // yönetici veya personel
+  const [cop, setCop] = useState([]);
+  const [qr, setQr] = useState(QR_YER);
   const [kayitlar, setKayitlar] = useState(null);
-  const [ayar, setAyar] = useState({ schoolName: 'Arıza Takip', schoolSubtitle: 'Okul teknik destek sistemi', logoDataUrl: '', tema: depo.al('ariza_tema') || 'simge' , logo: '' });
+  const [ayar, setAyar] = useState({ schoolName: 'Arıza Takip', schoolSubtitle: 'Okul teknik destek sistemi', logoDataUrl: '', tema: depo.al('ariza_tema') || 'simge', logo: '', fotoSaklama: 12 });
   const [pencere, setPencere] = useState('');
-  const [resim, setResim] = useState('');
+  const [resim, setResimHam] = useState(null); // { liste, i }
+  const setResim = useCallback((liste, i) => setResimHam({ liste, i }), []);
   const [fis, setFis] = useState(null);
   const [mesaj, setMesajHam] = useState(null); // { yazi, geri }
   const [secili, setSecili] = useState(null);
@@ -1645,7 +1966,7 @@ function App() {
   useEffect(() => { if (!mesaj) return; const t = setTimeout(() => setMesajHam(null), mesaj.geri ? 6000 : 4000); return () => clearTimeout(t); }, [mesaj]);
   useEffect(() => { const f = () => setCevrimici(navigator.onLine), k = () => setKurulu(true); window.addEventListener('online', f); window.addEventListener('offline', f); window.addEventListener('appinstalled', k); return () => { window.removeEventListener('online', f); window.removeEventListener('offline', f); window.removeEventListener('appinstalled', k); }; }, []);
   useEffect(() => { document.title = SAYFALAR[rol].find(s => s[0] === sayfa)[1] + ' | ' + ayar.schoolName; }, [sayfa, rol, ayar.schoolName]);
-  useEffect(() => { if (yonetici) { setSuzgec(YENI); setArama(''); git('talepler'); } }, [yonetici]);
+  useEffect(() => { if (gorevli) { setSuzgec(YENI); setArama(''); git('talepler'); } }, [gorevli]);
 
   // Firebase bağlantısı ve anonim oturum
   useEffect(() => {
@@ -1675,7 +1996,7 @@ function App() {
     })();
     return () => { iptal = true; birak(); birakY(); };
   }, [deneme]);
-  const bekliyor = yUser === undefined || (yonetici ? kayitlar === null && !yetkisiz : !user);
+  const bekliyor = yUser === undefined || (gorevli ? kayitlar === null && !yetkisiz : !user);
   useEffect(() => { setYavas(false); if (!bekliyor || baglantiHatasi) return; const t = setTimeout(() => setYavas(true), 15000); return () => clearTimeout(t); }, [bekliyor, baglantiHatasi, deneme]);
 
   useEffect(() => {
@@ -1685,6 +2006,7 @@ function App() {
         const v = d.exists ? d.data() : {}, y = {};
         ['schoolName', 'schoolSubtitle', 'logoDataUrl'].forEach(k => { if (typeof v[k] === 'string') y[k] = v[k]; });
         y.tema = TEMALAR.some(t => t[0] === v.tema) ? v.tema : 'simge';
+        y.fotoSaklama = saklamaAyi(v.fotoSaklama);
         temaUygula(y.tema);
         setAyar(a => ({ ...a, ...y }));
       },
@@ -1694,7 +2016,7 @@ function App() {
   // Kayıtların tamamı YALNIZCA yönetici ekranında indirilir
   useEffect(() => {
     setYetkisiz(false);
-    if (!yonetici) { setKayitlar(null); bilinen.current = null; return; }
+    if (!gorevli) { setKayitlar(null); setCop([]); bilinen.current = null; return; }
     return yoneticiApp().firestore().collection(KAYITLAR).onSnapshot(
       s => {
         const l = [];
@@ -1702,15 +2024,15 @@ function App() {
         l.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (b.timestamp || 0) - (a.timestamp || 0));
         const eski = bilinen.current;
         bilinen.current = new Set(l.map(r => r.id));
-        setKayitlar(l);
-        if (!eski) eskiVeriyiTasi(l).catch(e => console.error('Eski kayıtlar taşınamadı:', e));
-        if (eski && bildirimRef.current) {
-          const gelen = l.filter(r => durumu(r) === YENI && !eski.has(r.id));
+        setKayitlar(l.filter(r => !r.silindi)); setCop(l.filter(r => r.silindi));
+        if (!eski && yonetici) bakim(l);
+        if (eski && bildirimRef.current && Date.now() > sessizBitis) {
+          const gelen = l.filter(r => durumu(r) === YENI && !r.silindi && !eski.has(r.id));
           if (gelen.length) { sesCal(); gelen.slice(0, 3).forEach(ekranBildirimi); setMesaj('Yeni talep: ' + konumu(gelen[0]) + ', ' + turAdi(gelen[0].actionType)); }
         }
       },
       e => { console.error(e); if (e.code === 'permission-denied') setYetkisiz(true); else setBaglantiHatasi('Kayıtlar okunamadı. ' + hataMetni(e)); });
-  }, [yUser, yonetici]);
+  }, [yUser, rol]);
 
   // Yüklenen logo eskiden beyaz zeminli kaydedilmiş olabilir; gösterirken temizlenir
   useEffect(() => {
@@ -1723,31 +2045,47 @@ function App() {
   const izlemeYaz = l => { setIzlenen(l); depo.yaz('ariza_izlenen', JSON.stringify(l)); };
   const izle = r => { izlemeYaz([...new Set([...izlenen, r.id])]); setMesaj('Taleplerime eklendi'); };
 
-  const durumYaz = async (r, degisen) => {
-    if (!navigator.onLine) throw { code: 'unavailable' };
+  const cevrimiciOl = () => { if (!navigator.onLine) throw { code: 'unavailable' }; };
+  const kayitYaz = async (r, degisen) => {
+    cevrimiciOl();
+    const db = yoneticiApp().firestore(), kayitRef = db.collection(KAYITLAR).doc(r.id), ozetRef = db.collection(OZETLER).doc(r.id), b = db.batch();
+    b.update(kayitRef, degisen);
+    if (yonetici) { b.set(ozetRef, ozetYap({ ...r, ...degisen })); await b.commit(); return; }
+    // Personel: kurallar yalnızca durum alanlarına izin verir
+    const { sonIslem, ...ozet } = degisen;
+    b.update(ozetRef, ozet);
+    try { await b.commit(); } catch (e) { console.warn('Özetsiz eski kayıt, yalnızca kayıt güncelleniyor:', e && e.code); await kayitRef.update(degisen); }
+  };
+  const notEkle = async (r, metin) => {
+    await kayitYaz(r, { notlar: [...notlari(r), { metin, zaman: Date.now() }], yanit: null, yanitZamani: null });
+    setMesaj('Not kaydedildi, öğretmen görebilir');
+  };
+  const notSil = async (r, i) => {
+    const eski = notlari(r), degisen = { notlar: eski.filter((_, x) => x !== i), yanit: null, yanitZamani: null };
+    await kayitYaz(r, degisen);
+    setMesaj('Not silindi', () => kayitYaz({ ...r, ...degisen }, { notlar: eski }).then(() => setMesaj('Geri alındı')).catch(e => setMesaj(hataMetni(e))));
+  };
+  const durumDegistir = async (r, yeni, metin) => {
+    const simdi = Date.now(), sonIslem = yonetici ? 'Yönetici' : 'Personel';
+    const degisen = { status: yeni, guncellemeZamani: simdi, cozulmeZamani: yeni === TAMAM ? simdi : null, sonIslem, ...(metin && yonetici ? { notlar: [...notlari(r), { metin, zaman: simdi }], yanit: null, yanitZamani: null } : {}) };
+    await kayitYaz(r, degisen);
+    const eski = { status: durumu(r), guncellemeZamani: r.guncellemeZamani || null, cozulmeZamani: r.cozulmeZamani || null, sonIslem };
+    setMesaj(konumu(r) + ': ' + DURUM_BILGI[yeni].ad.toLocaleLowerCase('tr-TR') + ' olarak işaretlendi', () => kayitYaz({ ...r, ...degisen }, eski).then(() => setMesaj('Geri alındı')).catch(e => setMesaj(hataMetni(e))));
+  };
+  const geriAl = async r => {
+    cevrimiciOl();
     const db = yoneticiApp().firestore(), b = db.batch();
-    b.update(db.collection(KAYITLAR).doc(r.id), degisen);
-    b.set(db.collection(OZETLER).doc(r.id), ozetYap({ ...r, ...degisen }));
-    await b.commit();
-  };
-  const notYaz = async (r, yanit) => {
-    await durumYaz(r, { yanit, yanitZamani: yanit ? Date.now() : null });
-    setMesaj(yanit ? 'Not kaydedildi, öğretmen görebilir' : 'Not silindi');
-  };
-  const durumDegistir = async (r, yeni, yanit) => {
-    const simdi = Date.now();
-    const degisen = { status: yeni, guncellemeZamani: simdi, cozulmeZamani: yeni === TAMAM ? simdi : null, ...(yanit !== undefined ? { yanit, yanitZamani: yanit ? simdi : null } : {}) };
-    await durumYaz(r, degisen);
-    const eski = { status: durumu(r), guncellemeZamani: r.guncellemeZamani || null, cozulmeZamani: r.cozulmeZamani || null };
-    setMesaj(konumu(r) + ': ' + DURUM_BILGI[yeni].ad.toLocaleLowerCase('tr-TR') + ' olarak işaretlendi', () => durumYaz({ ...r, ...degisen }, eski).then(() => setMesaj('Geri alındı')).catch(e => setMesaj(hataMetni(e))));
+    b.update(db.collection(KAYITLAR).doc(r.id), { silindi: null });
+    if (acikMi(r) || r.takipNo) b.set(db.collection(OZETLER).doc(r.id), ozetYap(r));
+    await b.commit(); setMesaj('Kayıt geri alındı');
   };
   const sil = async r => {
-    if (!navigator.onLine) throw { code: 'unavailable' };
+    cevrimiciOl();
     const db = yoneticiApp().firestore(), b = db.batch();
-    b.delete(db.collection(KAYITLAR).doc(r.id));
+    b.update(db.collection(KAYITLAR).doc(r.id), { silindi: Date.now() });
     b.delete(db.collection(OZETLER).doc(r.id));
     await b.commit();
-    setSecili(null); setMesaj('Kayıt silindi');
+    setSecili(null); setMesaj('Çöp kutusuna atıldı', () => geriAl(r).catch(e => setMesaj(hataMetni(e))));
   };
   const ayarKaydet = async v => {
     if (!navigator.onLine) throw { code: 'unavailable' };
@@ -1774,32 +2112,34 @@ function App() {
   };
 
   if (baglantiHatasi) return html`<div className="tam-ekran"><h1>Bağlantı kurulamadı</h1><p>${baglantiHatasi}</p><button className="dugme ana" onClick=${() => { setUser(null); setDeneme(d => d + 1); }}>Yeniden dene</button></div>`;
+  if (rol === 'personel' && yetkisiz) return html`<div className="tam-ekran"><h1>Personel girişi sona erdi</h1><p>Şifre değişmiş veya giriş kapatılmış. Yöneticiden yeni şifreyi isteyip yeniden girin.</p><button className="dugme ana" onClick=${cikis}>Tamam</button></div>`;
   if (yonetici && yetkisiz) return html`<div className="tam-ekran"><h1>Bu hesabın yönetici yetkisi yok</h1><p>${yUser.email} hesabıyla giriş yaptınız. Bu hesabı yönetici yapmak için aşağıdaki kullanıcı kimliğini Firestore kurallarındaki yönetici listesine ekleyin.</p><p style=${{ fontWeight: 600, userSelect: 'all', overflowWrap: 'anywhere' }}>${yUser.uid}</p><button className="dugme" onClick=${cikis}>Oturumu kapat</button></div>`;
   if (bekliyor) return html`<div className="tam-ekran"><div className="donen"></div><p>Bağlanılıyor...</p>${yavas && html`<p className="soluk">Bağlantı uzun sürdü. Sayfayı WhatsApp içinde açtıysanız Chrome veya Safari'de açın; Wi-Fi yerine mobil veriyi de deneyebilirsiniz.</p>`}${yavas && html`<button className="dugme" onClick=${() => { setUser(null); setDeneme(d => d + 1); }}>Yeniden dene</button>`}</div>`;
 
-  const yeniSayi = yonetici ? kayitlar.filter(r => durumu(r) === YENI).length : 0;
+  const yeniSayi = gorevli ? kayitlar.filter(r => durumu(r) === YENI).length : 0;
   const menu = SAYFALAR[rol].map(([k, ad, ikon]) => html`<a key=${k} href=${'#' + k} className=${k === 'kayit' ? 'arti' : ''} aria-current=${sayfa === k ? 'page' : undefined} onClick=${() => setFis(null)}><i><${Ikon} ad=${ikon} boy=${k === 'kayit' ? 27 : 22} />${k === 'talepler' && yeniSayi > 0 && html`<span className="sayi" aria-label=${yeniSayi + ' yeni talep'}>${yeniSayi}</span>`}</i>${ad}</a>`);
   const kurDugme = !kurulu && html`<button type="button" className="yuvar" onClick=${kur} aria-label="Uygulamayı cihaza ekle" title="Uygulamayı cihaza ekle"><${Ikon} ad="telefon" boy=${22} /></button>`;
-  const kabuk = { ayar, cevrimici, bildir: setMesaj, dugmeler: html`${kurDugme}${yonetici
-    ? html`<button type="button" className="yuvar" onClick=${ogretmeneGec} aria-label="Öğretmen ekranına geç" title="Öğretmen ekranına geç"><${Ikon} ad="gecis" boy=${22} /></button>`
-    : html`<button type="button" className="yuvar" onClick=${yoneticiyeGec} aria-label="Yönetici girişi" title="Yönetici girişi"><${Ikon} ad="kilit" boy=${22} /></button>`}` };
+  const kabuk = { ayar, cevrimici, bildir: setMesaj, dugmeler: html`${kurDugme}${gorevli
+    ? html`<button type="button" className="yuvar" onClick=${ogretmeneGec} aria-label="Öğretmen ekranına geç" title="Öğretmen ekranına geç"><${Ikon} ad="gecis" boy=${22} /></button>${rol === 'personel' && html`<button type="button" className="yuvar" onClick=${cikis} aria-label="Oturumu kapat" title="Oturumu kapat"><${Ikon} ad="cikis" boy=${22} /></button>`}`
+    : html`<button type="button" className="yuvar" onClick=${yoneticiyeGec} aria-label="Görevli girişi" title="Görevli girişi"><${Ikon} ad="kilit" boy=${22} /></button>`}` };
 
-  return html`<${Kabuk.Provider} value=${kabuk}><div className="uyg" onClick=${yonetici ? sesiHazirla : undefined}>
+  return html`<${Kabuk.Provider} value=${kabuk}><div className=${'uyg' + (rol === 'personel' ? ' tekmenu' : '')} onClick=${gorevli ? sesiHazirla : undefined}>
     <aside className="ray"><${Kurum} ayar=${ayar} /><nav aria-label="Ana menü">${menu}</nav>
       ${!kurulu && html`<button type="button" onClick=${kur}><${Ikon} ad="telefon" />Cihaza ekle</button>`}
-      ${yonetici ? html`<button type="button" onClick=${ogretmeneGec}><${Ikon} ad="gecis" />Öğretmen ekranı</button>` : html`<button type="button" onClick=${yoneticiyeGec}><${Ikon} ad="kilit" />Yönetici girişi</button>`}</aside>
+      ${rol === 'personel' && html`<button type="button" onClick=${cikis}><${Ikon} ad="cikis" />Oturumu kapat</button>`}
+      ${gorevli ? html`<button type="button" onClick=${ogretmeneGec}><${Ikon} ad="gecis" />Öğretmen ekranı</button>` : html`<button type="button" onClick=${yoneticiyeGec}><${Ikon} ad="kilit" />Görevli girişi</button>`}</aside>
     ${sayfa === 'bildir' && (fis ? html`<${Fis} kayit=${fis} yeni=${() => setFis(null)} takip=${() => { setFis(null); git('taleplerim'); }} />`
-      : html`<${ArizaFormu} key="o" user=${user} bitti=${r => { setMesajHam(null); setFis(r); window.scrollTo(0, 0); }} takibeAl=${r => { izle(r); git('taleplerim'); }} />`)}
+      : html`<${ArizaFormu} key="o" user=${user} qr=${qr} bitti=${r => { setQr(null); setMesajHam(null); setFis(r); window.scrollTo(0, 0); }} takibeAl=${r => { izle(r); git('taleplerim'); }} />`)}
     ${sayfa === 'taleplerim' && html`<${Taleplerim} user=${user} izlenen=${izlenen} izle=${izle} birak=${id => izlemeYaz(izlenen.filter(x => x !== id))} ac=${setResim} />`}
-    ${sayfa === 'talepler' && html`<${Talepler} kayitlar=${kayitlar} durumDegistir=${durumDegistir} notYaz=${notYaz} sil=${sil} ac=${setResim} secili=${secili} setSecili=${setSecili} suzgec=${suzgec} setSuzgec=${setSuzgec} arama=${arama} setArama=${setArama} />`}
+    ${sayfa === 'talepler' && html`<${Talepler} kayitlar=${kayitlar} durumDegistir=${durumDegistir} notEkle=${notEkle} notSil=${notSil} personel=${rol === 'personel'} sil=${sil} ac=${setResim} secili=${secili} setSecili=${setSecili} suzgec=${suzgec} setSuzgec=${setSuzgec} arama=${arama} setArama=${setArama} />`}
     ${sayfa === 'kayit' && html`<${ArizaFormu} key="y" yonetici=${true} user=${user} kayitlar=${kayitlar} bitti=${r => setMesaj('Kayıt eklendi, takip no ' + r.takipNo)} />`}
     ${sayfa === 'istatistik' && html`<${Istatistik} kayitlar=${kayitlar} kayitAc=${r => { setSuzgec(durumu(r)); setArama(''); setSecili(r.id); git('talepler'); }} yerAc=${ad => { setSuzgec('hepsi'); setArama(ad); setSecili(null); git('talepler'); }} />`}
     ${sayfa === 'rapor' && html`<${Rapor} kayitlar=${kayitlar} />`}
-    ${sayfa === 'ayarlar' && html`<${Ayarlar} kaydet=${ayarKaydet} bildirim=${{ acik: bildirimAcik && izinVar, degistir: bildirimDegistir }} cikis=${cikis} />`}
+    ${sayfa === 'ayarlar' && html`<${Ayarlar} kaydet=${ayarKaydet} bildirim=${{ acik: bildirimAcik && izinVar, degistir: bildirimDegistir }} cikis=${cikis} kayitlar=${kayitlar} cop=${cop} geriAl=${geriAl} />`}
     <nav className="alt" aria-label="Ana menü">${menu}</nav>
     ${pencere === 'giris' && html`<${Giris} kapat=${() => setPencere('')} />`}
     ${pencere === 'kur' && html`<${Pencere} baslik="Uygulamayı cihaza ekle" kapat=${() => setPencere('')}><ol className="adimlar">${kurulumAdimlari().map((a, i) => html`<li key=${i}>${a}</li>`)}</ol><//>`}
-    ${resim && html`<${Pencere} baslik="Fotoğraf" sinif="resim" kapat=${() => setResim('')}><div><img src=${resim} alt="Arıza fotoğrafı" /><button type="button" className="dugme" onClick=${() => setResim('')}>Kapat</button></div><//>`}
+    ${resim && html`<${FotoGoster} liste=${resim.liste} bas=${resim.i} kapat=${() => setResimHam(null)} />`}
     ${mesaj && html`<div className="mesaj" role="status"><span>${mesaj.yazi}</span>${mesaj.geri && html`<button type="button" onClick=${() => { const g = mesaj.geri; setMesajHam(null); g(); }}>Geri al</button>`}</div>`}
   </div><//>`;
 }
