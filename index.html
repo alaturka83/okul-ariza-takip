@@ -948,6 +948,8 @@ function ArizaFormu({ yonetici, user, kayitlar, bitti, takibeAl }) {
   const aday = { category: grup, branch, actionType: tur };
   const ALANLAR = [['grup', 'sınıf', !!grup], ['sube', grup === DIGER_YER ? 'yerin adı' : 'şube', !!branch],
     yonetici ? ['tarih', 'tarih', !!tarih] : ['isim', 'ad soyad', !!isim.trim()], ['not', 'açıklama', !!not.trim()], ['tur', 'arıza türü', !!tur]];
+  // "Diğer" türünde sorunun ne olduğu belli olmadığı için öğretmenden fotoğraf istenir
+  if (!yonetici && turIkon(tur) === 'diger' && tur) ALANLAR.push(['foto', 'fotoğraf', fotolar.length > 0]);
   const eksikler = ALANLAR.filter(a => !a[2]);
   const eksik = k => (denendi && eksikler.some(a => a[0] === k) ? 'eksik' : '');
 
@@ -1034,7 +1036,7 @@ function ArizaFormu({ yonetici, user, kayitlar, bitti, takibeAl }) {
       <${Alan} ad="Açıklama" sinif=${eksik('not')}><textarea rows="2" value=${not} autoCapitalize="sentences" onChange=${e => ilkHarfBuyuk(e, setNot)} maxLength="800" placeholder=${yonetici ? 'Yapılan işlem, kullanılan parça' : 'Arka lamba üç gündür yanmıyor'} /><//>
       <fieldset className=${'turler ' + eksik('tur')}><legend className="gizli">Arıza türü</legend>${turler.map(t => html`<label className=${'tur t-' + t.ikon} key=${t.d}>
         <input type="radio" name="tur" value=${t.d} checked=${tur === t.d} onChange=${() => setTur(t.d)} aria-label=${t.ad} /><${Rozet} ikon=${t.ikon} boy=${23} />${t.kisa}</label>`)}</fieldset>
-      <div className=${'foto-satir' + (fotolar.length ? ' dolu' : '')}>
+      <div className=${'foto-satir ' + eksik('foto') + (fotolar.length ? ' dolu' : '')}>
         ${fotoGirdi('kamera', 'Fotoğraf çek', { capture: 'environment' })}${fotoGirdi('resim', 'Galeriden seç', { multiple: true })}
         ${fotolar.map((f, i) => html`<button type="button" className="kucuk-foto" key=${i} onClick=${() => setFotolar(l => l.filter((_, x) => x !== i))} aria-label=${'Fotoğraf ' + (i + 1) + ' kaldır'}><img src=${f} alt="" /><span><${Ikon} ad="kapat" boy=${18} /></span></button>`)}
       </div>
@@ -1440,6 +1442,7 @@ function Rapor({ kayitlar }) {
   const parcalar = [bas || son ? (bas ? tarihYaz(bas) : 'Başlangıç') + ' - ' + (son ? tarihYaz(son) : 'Bugün') : 'Tüm tarihler',
     durum ? (durum === 'acik' ? 'Açık olanlar' : DURUM_BILGI[durum].ad) : 'Tüm durumlar', grup ? (sube ? konum(grup, sube) : grup === DIGER_YER ? 'Diğer yerler' : grup) : 'Tüm yerler'];
   const cikar = async (ad, f) => {
+    if (is) return; // biri hazırlanırken ikinci indirme başlamaz, düğmenin görünüşü değişmez
     setIs(ad);
     try { await f(liste, { okul: okulAdi(ayar), logo: ayar.logo, donem: parcalar[0], durum: parcalar[1], yer: parcalar[2] }); bildir((ad === 'excel' ? 'Excel' : 'PDF') + ' dosyası indirildi'); }
     catch (e) { console.error(e); bildir('Rapor hazırlanamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'); }
@@ -1455,8 +1458,8 @@ function Rapor({ kayitlar }) {
         <${Alan} ad="Sınıf" sinif="sec"><select value=${grup} onChange=${e => { setGrup(e.target.value); setSube(''); }}><option value="">Tüm yerler</option>${CATEGORIES.map(c => html`<option key=${c} value=${c}>${c === DIGER_YER ? 'Diğer yerler' : c}</option>`)}</select><//>
         ${grup && html`<${Alan} ad=${grup === DIGER_YER ? 'Yer' : 'Şube'} sinif="sec"><select value=${sube} onChange=${e => setSube(e.target.value)}><option value="">Tümü</option>${subeler.map(b => html`<option key=${b} value=${b}>${b}</option>`)}</select><//>`}
       </div>${bas && son && bas > son && html`<p className="hata-yazi" role="alert" style=${{ marginTop: 10 }}>Başlangıç tarihi bitişten sonra. Tarihleri düzeltin.</p>`}</section>
-      <div className="indir"><button type="button" disabled=${!liste.length || !!is} onClick=${() => cikar('excel', excelYap)}><${Ikon} ad="indir" boy=${26} /><span>${is === 'excel' ? 'Hazırlanıyor' : 'Excel indir'}<small>Düzenlenebilir tablo</small></span></button>
-        <button type="button" disabled=${!liste.length || !!is} onClick=${() => cikar('pdf', pdfYap)}><${Ikon} ad="indir" boy=${26} /><span>${is === 'pdf' ? 'Hazırlanıyor' : 'PDF indir'}<small>Yazdırmaya hazır</small></span></button></div></div>
+      <div className="indir"><button type="button" disabled=${!liste.length} aria-busy=${is === 'excel'} onClick=${() => cikar('excel', excelYap)}><${Ikon} ad="indir" boy=${26} /><span>${is === 'excel' ? 'Hazırlanıyor' : 'Excel indir'}<small>Düzenlenebilir tablo</small></span></button>
+        <button type="button" disabled=${!liste.length} aria-busy=${is === 'pdf'} onClick=${() => cikar('pdf', pdfYap)}><${Ikon} ad="indir" boy=${26} /><span>${is === 'pdf' ? 'Hazırlanıyor' : 'PDF indir'}<small>Yazdırmaya hazır</small></span></button></div></div>
       <section className="sayfa-on" aria-label="Rapor önizlemesi"><div className="sayfa-bas"><img src=${ayar.logo || 'icon-192.png'} alt="" /><div><h2>${okulAdi(ayar)}</h2><p>Arıza ve Bakım Raporu</p></div></div>
         <p className="kucuk" style=${{ padding: '10px 0 0', color: '#525b80' }}>${parcalar.join(', ')}</p>
         <div className="rapor-say"><div><b>${liste.length}</b>Toplam</div><div><b>${say(YENI)}</b>Yeni</div><div><b>${say(BEKLE)}</b>Bekleyen</div><div><b>${say(TAMAM)}</b>Çözülen</div></div>
