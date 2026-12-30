@@ -68,6 +68,13 @@
   --golge: 0 0 0 1px #e1e4e9;
 }
 
+[data-tema=okul] {
+  --ust: #ffc93c; --ust-renk: #ffc93c; --ray: #14365f; --desen-boy: 210px; --desen-koyu: .17;
+  --desen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='210' height='150' fill='none' stroke='%234a3200' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(14 12) rotate(-8 12 12) scale(1.9)'%3E%3Cpath d='M4 20l1.5-5L16 4.500l3.5 3.500L9 18.500zM13.5 7l3.5 3.500M5.5 15l3.5 3.5'/%3E%3C/g%3E%3Cg transform='translate(88 16) rotate(10 12 12) scale(1.9)'%3E%3Cpath d='M12 8c-2-2-7-1.5-7 4 0 4 2.5 8 5 8 1 0 1-.5 2-.5s1 .5 2 .5c2.5 0 5-4 5-8 0-5.5-5-6-7-4zM12 8c0-2 .5-4 2.5-5'/%3E%3C/g%3E%3Cg transform='translate(150 8) rotate(-6 12 12) scale(1.9)'%3E%3Cpath d='M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14'/%3E%3C/g%3E%3Cg transform='translate(20 82) rotate(8 12 12) scale(1.9)'%3E%3Cpath d='M6 9a6 6 0 0 1 12 0v11H6zM9.5 4V2.500h5V4M9 14h6v6M9 20v-6M9 9h6'/%3E%3C/g%3E%3Cg transform='translate(86 88) rotate(-14 12 12) scale(1.9)'%3E%3Cpath d='M2 8h20v8H2zM6 8v3M10 8v4M14 8v3M18 8v4'/%3E%3C/g%3E%3Cg transform='translate(156 80) rotate(12 12 12) scale(1.9)'%3E%3Cpath d='M4 4v16h16zM8 13v3h3'/%3E%3C/g%3E%3C/svg%3E");
+  --zemin: #e6eff8; --dolgu: #f0f6fb; --cizgi: #cfdeec; --kenar: #708aa5; --metin: #14263b; --soluk: #49607a;
+  --vurgu: #1c5aa6; --vurgu-acik: #d9e8f9; --cta: #cc2b2b; --cta-yazi: #fff; --cta-alt: #8c1717;
+}
+
 /* ==================== TEMEL ==================== */
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--zemin); }
@@ -482,23 +489,30 @@ dialog.tam { max-height: calc(100dvh - 20px); } dialog.tam .pencere-ust { paddin
 @media (max-width: 959px) and (max-height: 610px) { .fis-ust { padding: 12px 12px 11px; } .fis-tik { width: 44px; height: 44px; margin-bottom: 6px; } .fis-tik svg { width: 26px; height: 26px; } .fis-ust h2 { font-size: 18px; margin-bottom: 3px; } .fis-ust .fis-no { font-size: 34px; } .fis-ust p { font-size: 15px; } .fis-alt { padding: 10px 12px 12px; gap: 9px; } .fis-alt .rozet { width: 38px; height: 38px; } }
 .ayarlar .tema { margin-bottom: 4px; }
 
-/* ---------- Sade tema: beyaz üst alan, desensiz ---------- */
-[data-tema=sade] .hero, [data-tema=sade] .fis-ust, [data-tema=sade] .ray { color: var(--metin); }
+/* ---------- Açık renkli üst alan: Sade ve Okula dönüş ---------- */
+:is([data-tema=sade], [data-tema=okul]) :is(.hero, .fis-ust), [data-tema=sade] .ray { color: var(--metin); }
 [data-tema=sade] .hero { box-shadow: inset 0 -1px 0 var(--cizgi); }
-[data-tema=sade] .hero :focus-visible, [data-tema=sade] .ray :focus-visible { outline-color: var(--vurgu); }
+:is([data-tema=sade], [data-tema=okul]) .hero :focus-visible, [data-tema=sade] .ray :focus-visible { outline-color: var(--vurgu); }
 [data-tema=sade] .yuvar:hover, [data-tema=sade] .ray a:hover, [data-tema=sade] .ray > button:hover { background: var(--dolgu); }
-[data-tema=sade] .hero .alan > span { color: var(--soluk); opacity: 1; }
-[data-tema=sade] .hero .alan input, [data-tema=sade] .hero .alan select, [data-tema=sade] .ara input { background: #fff; border-color: var(--kenar); color: var(--metin); }
-[data-tema=sade] .hero .alan input:focus, [data-tema=sade] .hero .alan select:focus { outline-color: var(--vurgu); }
-[data-tema=sade] .hero ::placeholder { color: var(--soluk); }
-[data-tema=sade] .sayac button, [data-tema=sade] .hero .cip button { background: #fff; border-color: var(--cizgi); color: var(--metin); }
-[data-tema=sade] .sayac button[aria-pressed=true], [data-tema=sade] .hero .cip button[aria-pressed=true], [data-tema=sade] .ara-no button { background: var(--vurgu); border-color: var(--vurgu); color: #fff; box-shadow: none; }
-[data-tema=sade] .halka circle:first-child { stroke: var(--cizgi); } [data-tema=sade] .halka circle:last-child { stroke: var(--vurgu); }
+:is([data-tema=sade], [data-tema=okul]) .hero .alan > span { color: var(--soluk); opacity: 1; }
+:is([data-tema=sade], [data-tema=okul]) .hero .alan input, :is([data-tema=sade], [data-tema=okul]) .hero .alan select, :is([data-tema=sade], [data-tema=okul]) .ara input { background: #fff; border-color: var(--kenar); color: var(--metin); }
+:is([data-tema=sade], [data-tema=okul]) .hero .alan input:focus, :is([data-tema=sade], [data-tema=okul]) .hero .alan select:focus { outline-color: var(--vurgu); }
+:is([data-tema=sade], [data-tema=okul]) .hero ::placeholder { color: var(--soluk); }
+:is([data-tema=sade], [data-tema=okul]) .sayac button, :is([data-tema=sade], [data-tema=okul]) .hero .cip button { background: #fff; border-color: var(--cizgi); color: var(--metin); }
+:is([data-tema=sade], [data-tema=okul]) .sayac button[aria-pressed=true], :is([data-tema=sade], [data-tema=okul]) .hero .cip button[aria-pressed=true], :is([data-tema=sade], [data-tema=okul]) .ara-no button { background: var(--vurgu); border-color: var(--vurgu); color: #fff; box-shadow: none; }
+:is([data-tema=sade], [data-tema=okul]) .halka circle:first-child { stroke: var(--cizgi); } :is([data-tema=sade], [data-tema=okul]) .halka circle:last-child { stroke: var(--vurgu); }
 [data-tema=sade] .ozet-hero dl div { border-color: var(--cizgi) !important; }
 [data-tema=sade] .fis-tik { background: var(--tamam-acik); } [data-tema=sade] .logo-kutu > span { box-shadow: inset 0 0 0 1.5px var(--cizgi); }
 [data-tema=sade] .dugme.ana, [data-tema=sade] .ray a.arti { box-shadow: none; }
 [data-tema=sade] .tur { box-shadow: 0 0 0 1px var(--cizgi); }
 @media (min-width: 960px) { [data-tema=sade] .ray { box-shadow: inset -1px 0 0 var(--cizgi); } [data-tema=sade] .ray a { color: var(--metin); } [data-tema=sade] .ray a[aria-current] { background: var(--vurgu); color: #fff; } [data-tema=sade] .ray a.arti { color: #fff; } }
+[data-tema=okul] .halka circle:first-child { stroke: rgba(20,38,59,.18); } [data-tema=okul] .halka circle:last-child { stroke: var(--metin); }
+[data-tema=okul] .ozet-hero dl div { border-color: rgba(20,38,59,.28) !important; }
+[data-tema=okul] .yuvar:hover { background: rgba(20,38,59,.12); } [data-tema=okul] .hero .yuvar { color: var(--metin); }
+[data-tema=okul] .sayac button, [data-tema=okul] .hero .cip button { border-color: rgba(20,38,59,.3); }
+[data-tema=okul] .sayac button[aria-pressed=true], [data-tema=okul] .hero .cip button[aria-pressed=true], [data-tema=okul] .ara-no button { background: var(--metin); border-color: var(--metin); }
+[data-tema=okul] .ray::before { filter: invert(1) grayscale(1) brightness(2); }
+.indir button { justify-content: center; min-height: 54px; }
 </style>
 </head>
 <body>
@@ -838,7 +852,7 @@ function Ikon({ ad, boy = 20 }) {
 
 // ---------- Kabuk: üst alan ve sayfa düzeni ----------
 const Kabuk = React.createContext({});
-const TEMALAR = [['simge', 'Alet çantası', '#12339c'], ['tahta', 'Kara tahta', '#1c4a3a'], ['gece', 'Gece nöbeti', '#1b2340'], ['deniz', 'Deniz', '#064a63'], ['gunbatimi', 'Gün batımı', '#7a1f4b'], ['defter', 'Mor defter', '#46277a'], ['sade', 'Sade', '#ffffff']];
+const TEMALAR = [['simge', 'Alet çantası', '#12339c'], ['tahta', 'Kara tahta', '#1c4a3a'], ['gece', 'Gece nöbeti', '#1b2340'], ['deniz', 'Deniz', '#064a63'], ['gunbatimi', 'Gün batımı', '#7a1f4b'], ['defter', 'Mor defter', '#46277a'], ['sade', 'Sade', '#ffffff'], ['okul', 'Okula dönüş', '#ffc93c']];
 function temaUygula(t) {
   const x = TEMALAR.find(y => y[0] === t) || TEMALAR[0];
   document.documentElement.dataset.tema = x[0];
@@ -1458,8 +1472,8 @@ function Rapor({ kayitlar }) {
         <${Alan} ad="Sınıf" sinif="sec"><select value=${grup} onChange=${e => { setGrup(e.target.value); setSube(''); }}><option value="">Tüm yerler</option>${CATEGORIES.map(c => html`<option key=${c} value=${c}>${c === DIGER_YER ? 'Diğer yerler' : c}</option>`)}</select><//>
         ${grup && html`<${Alan} ad=${grup === DIGER_YER ? 'Yer' : 'Şube'} sinif="sec"><select value=${sube} onChange=${e => setSube(e.target.value)}><option value="">Tümü</option>${subeler.map(b => html`<option key=${b} value=${b}>${b}</option>`)}</select><//>`}
       </div>${bas && son && bas > son && html`<p className="hata-yazi" role="alert" style=${{ marginTop: 10 }}>Başlangıç tarihi bitişten sonra. Tarihleri düzeltin.</p>`}</section>
-      <div className="indir"><button type="button" disabled=${!liste.length} aria-busy=${is === 'excel'} onClick=${() => cikar('excel', excelYap)}><${Ikon} ad="indir" boy=${26} /><span>${is === 'excel' ? 'Hazırlanıyor' : 'Excel indir'}<small>Düzenlenebilir tablo</small></span></button>
-        <button type="button" disabled=${!liste.length} aria-busy=${is === 'pdf'} onClick=${() => cikar('pdf', pdfYap)}><${Ikon} ad="indir" boy=${26} /><span>${is === 'pdf' ? 'Hazırlanıyor' : 'PDF indir'}<small>Yazdırmaya hazır</small></span></button></div></div>
+      <div className="indir"><button type="button" disabled=${!liste.length} aria-busy=${is === 'excel'} onClick=${() => cikar('excel', excelYap)}><${Ikon} ad="indir" boy=${26} /><span>${is === 'excel' ? 'Hazırlanıyor' : 'Excel indir'}</span></button>
+        <button type="button" disabled=${!liste.length} aria-busy=${is === 'pdf'} onClick=${() => cikar('pdf', pdfYap)}><${Ikon} ad="indir" boy=${26} /><span>${is === 'pdf' ? 'Hazırlanıyor' : 'PDF indir'}</span></button></div></div>
       <section className="sayfa-on" aria-label="Rapor önizlemesi"><div className="sayfa-bas"><img src=${ayar.logo || 'icon-192.png'} alt="" /><div><h2>${okulAdi(ayar)}</h2><p>Arıza ve Bakım Raporu</p></div></div>
         <p className="kucuk" style=${{ padding: '10px 0 0', color: '#525b80' }}>${parcalar.join(', ')}</p>
         <div className="rapor-say"><div><b>${liste.length}</b>Toplam</div><div><b>${say(YENI)}</b>Yeni</div><div><b>${say(BEKLE)}</b>Bekleyen</div><div><b>${say(TAMAM)}</b>Çözülen</div></div>
@@ -1549,7 +1563,7 @@ function Ayarlar({ kaydet, bildirim, cikis }) {
       setS0(''); setS1(''); setS2(''); bildir('Şifre değiştirildi');
     } catch (x) { console.warn(x); const m = girisHatasi(x); setSifreHata(m === 'E-posta veya şifre yanlış.' ? 'Şu anki şifre yanlış.' : m.replace('Giriş yapılamadı', 'Şifre değiştirilemedi')); }
   };
-  const VURGU = { simge: '#1d3fae', tahta: '#1f6a50', gece: '#ffb35c', deniz: '#08686f', gunbatimi: '#a62c1c', defter: '#5a35a0', sade: '#2f3b52' };
+  const VURGU = { simge: '#1d3fae', tahta: '#1f6a50', gece: '#ffb35c', deniz: '#08686f', gunbatimi: '#a62c1c', defter: '#5a35a0', sade: '#2f3b52', okul: '#1c5aa6' };
   const b = { acik, setAcik };
   return html`<${Sayfa} baslik="Ayarlar"><div className="ayarlar">
     <${Bolum} k="tema" ...${b} ikon="palet" ad="Tema" alt=${(TEMALAR.find(t => t[0] === ayar.tema) || TEMALAR[0])[1]}><div className="temalar">${TEMALAR.map(([k, y]) => html`<button type="button" className="tema" key=${k} aria-pressed=${ayar.tema === k} style=${{ '--secim': VURGU[ayar.tema] }} onClick=${() => temaSec(k)}><span className="tema-on" data-tema=${k}><span className="a"></span><span className="b"><i></i><u></u></span><span className="c"></span></span><span>${y}</span></button>`)}</div><p className="soluk kucuk" style=${{ marginTop: 10 }}>Öğretmenlerin ekranında da değişir.</p><//>
