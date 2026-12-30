@@ -537,6 +537,7 @@ dialog.tam { max-height: calc(100dvh - 20px); } dialog.tam .pencere-ust { paddin
 .a4-sec { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 14px; align-items: start; background: var(--dolgu); border-radius: 14px; padding: 12px; } .a4-sec p { font-size: 13.5px; line-height: 1.3; color: var(--soluk); margin-top: 9px; } .a4-sec p b { color: var(--metin); font: 600 16px/1.3 var(--bas); }
 .sirada { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 8px; } .sirada button { min-height: 44px; padding: 0; border: 1.5px solid var(--kenar); border-radius: 10px; background: var(--kagit); font: 600 17px/1 var(--bas); } .sirada button[aria-pressed=true] { background: var(--vurgu); border-color: var(--vurgu); color: var(--vurgu-ustu); }
 .a4 { display: grid; gap: 2px; align-content: start; width: 100%; aspect-ratio: 210 / 297; padding: 3px; background: #fff; box-shadow: 0 1px 3px rgba(10,15,40,.25), 0 6px 16px rgba(10,15,40,.16); border-radius: 2px; overflow: hidden; } .a4 img, .a4 i { display: block; width: 100%; aspect-ratio: 105 / 148.5; } .a4 i { box-shadow: inset 0 0 0 1px #d5dae6; }
+.tel-satir { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } .tel-satir .dugme { min-height: 48px; margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -1950,6 +1951,7 @@ const Bolum = ({ k, acik, setAcik, ikon, ad, alt, children }) => html`<section c
   ${acik === k && html`<div className="bolum-ic">${children}</div>`}</section>`;
 function PersonelAyar({ yaz }) {
   const [tel, setTel] = useState(depo.al('ariza_personel_tel') || '');
+  const [kayitliTel, setKayitliTel] = useState(tel);
   const { ayar, bildir } = React.useContext(Kabuk);
   const [hesap, setHesap] = useState(undefined);
   const [sifre, setSifre] = useState('');
@@ -1966,12 +1968,19 @@ function PersonelAyar({ yaz }) {
     setMesgul(false);
   };
   const kapat = async () => { try { await belge().delete(); bildir('Personel girişi kapatıldı'); } catch (x) { console.error(x); setHata(hataMetni(x)); } };
-  const telHatali = tel.trim() && !telefonDuzelt(tel);
-  return html`<div className="form"><${Alan} ad="WhatsApp numarası"><input type="tel" autoComplete="off" value=${tel} onChange=${e => { setTel(e.target.value); depo.yaz('ariza_personel_tel', e.target.value.trim() || null); }} placeholder="05xx xxx xx xx" /><//>
+  const telHatali = !!tel.trim() && !telefonDuzelt(tel);
+  const telKaydet = e => {
+    e.preventDefault();
+    if (telHatali) return;
+    depo.yaz('ariza_personel_tel', tel.trim() || null);
+    if ((depo.al('ariza_personel_tel') || '') !== tel.trim()) { bildir('Numara kaydedilemedi; tarayıcı bu sayfanın veri saklamasına izin vermiyor.'); return; }
+    setKayitliTel(tel.trim()); bildir(tel.trim() ? 'WhatsApp numarası kaydedildi' : 'WhatsApp numarası silindi');
+  };
+  return html`<div className="form"><form className="tel-satir" onSubmit=${telKaydet}><${Alan} ad="WhatsApp numarası"><input type="tel" autoComplete="off" value=${tel} onChange=${e => setTel(e.target.value)} placeholder="05xx xxx xx xx" /><//>
+      <button type="submit" className="dugme ana" disabled=${telHatali || tel.trim() === kayitliTel}>${tel.trim() && tel.trim() === kayitliTel ? 'Kayıtlı' : 'Kaydet'}</button></form>
     <p className=${'kucuk ' + (telHatali ? 'hata-yazi' : 'soluk')}>${telHatali ? 'Numara eksik görünüyor. 05 ile başlayan 11 haneyi yazın.' : 'Talep ayrıntısındaki "WhatsApp\'a gönder" bu numarayı açar. Boşsa kişiyi siz seçersiniz. Numara yalnızca bu cihazda saklanır.'}</p>
-    <label className="anahtar"><span>Telegram'dan da haber ver<small>Uygulama kapalıyken de ulaşır. Önce Kod.gs içindeki personel kurulumu yapılmalı.</small></span><input type="checkbox" role="switch" checked=${ayar.personelBildirim} onChange=${e => yaz({ personelBildirim: e.target.checked }, e.target.checked ? 'Personele Telegram bildirimi açıldı' : 'Personele Telegram bildirimi kapatıldı')} /></label>
+    <label className="anahtar"><span>Telegram'dan da haber ver</span><input type="checkbox" role="switch" checked=${ayar.personelBildirim} onChange=${e => yaz({ personelBildirim: e.target.checked }, e.target.checked ? 'Personele Telegram bildirimi açıldı' : 'Personele Telegram bildirimi kapatıldı')} /></label>
     <hr /><form className="form" onSubmit=${belirle}>
-    <p className="kucuk soluk">Personel talepleri görür, "Bekliyor" ve "Çözüldü" işaretler. Silemez, not yazamaz, diğer sayfaları göremez.</p>
     <${Alan} ad=${hesap ? 'Yeni şifre' : 'Personel şifresi'}><input type="text" autoComplete="off" autoCapitalize="none" value=${sifre} onChange=${e => setSifre(e.target.value)} /><//>
     ${hata && html`<${Uyari} hata=${true}>${hata}<//>`}
     <button type="submit" className="dugme ana tam" disabled=${mesgul || hesap === undefined}>${mesgul ? 'Kaydediliyor...' : hesap ? 'Şifreyi değiştir' : 'Personel girişini aç'}</button>
