@@ -527,6 +527,8 @@ dialog.tam { max-height: calc(100dvh - 20px); } dialog.tam .pencere-ust { paddin
 @media (max-width: 959px) { .tekmenu .alt { display: none; } .tekmenu .yaprak { padding-bottom: 20px; } .tekmenu .yanit-yaz { display: none; } }
 @media (max-height: 610px) { dialog.tam .notlar { max-height: 72px; } }
 @media (min-width: 620px) { .subeler { grid-template-columns: repeat(14, 1fr); } }
+.etiketler { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px 8px; } .etiketler button { grid-column: span 2; border: 0; background: none; padding: 0; font-weight: 600; font-size: 13px; line-height: 1.2; } .etiketler button:nth-child(4) { grid-column: 2 / span 2; } .etiketler img, .etiketler i { display: block; width: 100%; aspect-ratio: 105 / 148.5; border-radius: 8px; background: var(--dolgu); margin-bottom: 6px; box-shadow: 0 0 0 1px var(--cizgi); } .etiketler button[aria-pressed=true] img { box-shadow: 0 0 0 2px var(--kagit), 0 0 0 5px var(--vurgu); }
+@media (min-width: 620px) { .etiketler { grid-template-columns: repeat(5, 1fr); } .etiketler button, .etiketler button:nth-child(4) { grid-column: auto; } }
 </style>
 </head>
 <body>
@@ -1130,7 +1132,7 @@ async function personelSifresiBelirle(sifre) {
 // QR ETİKETLERİ
 // ============================================================
 const QR_KOD = { '1. Sınıflar': '1', '2. Sınıflar': '2', '3. Sınıflar': '3', '4. Sınıflar': '4', 'Anasınıfı': 'ana', 'Özel Eğitim': 'ozel', [DIGER_YER]: 'd' };
-const qrAdresi = (g, s) => location.origin + location.pathname.replace(/index\.html$/, '') + '?g=' + QR_KOD[g] + '&s=' + encodeURIComponent(s) + '#bildir';
+const qrAdresi = (g, s) => location.origin + location.pathname.replace(/index\.html$/, '') + '?g=' + QR_KOD[g] + '&s=' + encodeURIComponent(s);
 // Sayfa QR ile açıldıysa seçili gelecek yer; adres sonra temizlenir ki yenileyince tekrarlanmasın
 const QR_YER = (() => {
   try {
@@ -1140,26 +1142,168 @@ const QR_YER = (() => {
     return g && s && (g === DIGER_YER || BRANCHES.includes(s)) ? { grup: g, sube: s } : null;
   } catch (e) { return null; }
 })();
-async function qrPdf(yerler, okul) {
+// ---------- QR etiket tasarımları ----------
+// Ölçüler milimetredir; etiket A6 oranındadır (105 x 148,5) ve A4'e dört tane sığar.
+const EW = 105, EH = 148.5;
+const QR_SLOGAN = 'Arıza mı var?', QR_ALT = 'Kameranla okut, hemen bildir';
+const kutuYol = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+const dolu = (c, x, y, w, h, r, renk) => { kutuYol(c, x, y, w, h, r); c.fillStyle = renk; c.fill(); };
+const cizgili = (c, x, y, w, h, r, renk, k) => { kutuYol(c, x, y, w, h, r); c.strokeStyle = renk; c.lineWidth = k; c.stroke(); };
+const daire = (c, x, y, r, renk) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = renk; c.fill(); };
+function ikonCiz(c, ad, x, y, boy, renk, kal = 2, don = 0) {
+  c.save(); c.translate(x, y); c.rotate(don); c.scale(boy / 24, boy / 24); c.translate(-12, -12);
+  c.strokeStyle = renk; c.lineWidth = kal; c.lineCap = c.lineJoin = 'round'; c.stroke(new Path2D(YOLLAR[ad])); c.restore();
+}
+// Yazıyı genişliğe sığdırır
+function yaziCiz(c, s, x, y, boy, enCok, renk, kalin = 600, hiza = 'center') {
+  c.fillStyle = renk; c.textAlign = hiza; c.textBaseline = 'middle';
+  c.font = kalin + ' ' + boy + 'px Lexend, sans-serif';
+  const w = c.measureText(s).width;
+  if (w > enCok) { boy *= enCok / w; c.font = kalin + ' ' + boy + 'px Lexend, sans-serif'; }
+  c.fillText(s, x, y);
+}
+// Sınıf adı: kutuyu dolduracak en büyük boy; uzun adlar iki satıra bölünür
+function isimCiz(c, ad, k) {
+  const boyu = l => { c.font = '700 100px Lexend, sans-serif'; return Math.min(k.h / (l.length * 1.02), 100 * k.w / Math.max(...l.map(s => c.measureText(s).width))); };
+  let sat = [ad], boy = boyu(sat); const p = ad.split(' ');
+  for (let i = 1; i < p.length; i++) { const l = [p.slice(0, i).join(' '), p.slice(i).join(' ')], b = boyu(l); if (b > boy) { boy = b; sat = l; } }
+  c.font = '700 ' + boy + 'px Lexend, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = k.renk;
+  sat.forEach((s, i) => c.fillText(s, k.x + k.w / 2, k.y + k.h / 2 + (i - (sat.length - 1) / 2) * boy * 1.02 + boy * .04));
+}
+const logoCiz = (c, logo, x, y, boy) => { if (!logo) return; const o = logo.width / logo.height, w = o > 1 ? boy : boy * o, h = o > 1 ? boy / o : boy; c.drawImage(logo, x - w / 2, y - h / 2, w, h); };
+const okulDesen = (c, ikonlar, renk, boy, ara, W = EW, H = EH) => { let n = 0; for (let y = ara / 2, s = 0; y < H + ara; y += ara, s++) for (let x = s % 2 ? ara : ara / 2; x < W + ara; x += ara) { ikonCiz(c, ikonlar[(n + s) % ikonlar.length], x, y, boy, renk, 1.8, (n % 3 - 1) * .3); n++; } };
+
+const QR_TASARIM = [
+  { k: 'levha', ad: 'Kapı levhası', isim: { x: 14, y: 30, w: 77, h: 27, renk: '#fff' }, qr: { x: 27.5, y: 65.5, b: 50, renk: '#14234a' },
+    ciz(c, b) {
+      const g = c.createLinearGradient(0, 0, EW, EH); g.addColorStop(0, '#22397a'); g.addColorStop(.5, '#14234a'); g.addColorStop(1, '#1d3168'); c.fillStyle = g; c.fillRect(0, 0, EW, EH);
+      const a = c.createLinearGradient(0, 0, EW, EH); a.addColorStop(0, '#f7dd94'); a.addColorStop(.45, '#c8973a'); a.addColorStop(.6, '#fbe9b4'); a.addColorStop(1, '#b8852b');
+      cizgili(c, 4, 4, EW - 8, EH - 8, 5, a, 1.6); cizgili(c, 6.6, 6.6, EW - 13.2, EH - 13.2, 3.4, a, .4);
+      [[11.5, 11.5], [EW - 11.5, 11.5], [11.5, EH - 11.5], [EW - 11.5, EH - 11.5]].forEach(([x, y]) => { daire(c, x + .3, y + .4, 2.2, 'rgba(0,0,0,.4)'); daire(c, x, y, 2.1, a); c.save(); c.translate(x, y); c.rotate(.7); c.fillStyle = '#7a5518'; c.fillRect(-1.5, -.25, 3, .5); c.restore(); });
+      yaziCiz(c, b.okul, EW / 2, 15, 5.2, 66, '#f7dd94', 600);
+      c.fillStyle = a; c.fillRect(22, 21.5, 24, .5); c.fillRect(59, 21.5, 24, .5); c.save(); c.translate(EW / 2, 21.7); c.rotate(Math.PI / 4); c.fillRect(-1.6, -1.6, 3.2, 3.2); c.restore();
+      dolu(c, 21, 59, 63, 63, 4, a); dolu(c, 22.2, 60.2, 60.6, 60.6, 3, '#fff');
+      yaziCiz(c, QR_SLOGAN, EW / 2, 129.5, 8, 72, '#fff', 700); yaziCiz(c, QR_ALT, EW / 2, 137, 4, 68, '#f7dd94', 500);
+    } },
+  { k: 'defter', ad: 'Defter etiketi', isim: { x: 20, y: 22.5, w: 65, h: 22, renk: '#14365f' }, qr: { x: 27.5, y: 60.5, b: 50, renk: '#14263b' },
+    ciz(c, b) {
+      c.fillStyle = '#ffc93c'; c.fillRect(0, 0, EW, EH); okulDesen(c, ['kitap', 'kalem', 'elma', 'cetvel', 'canta'], 'rgba(120,75,0,.24)', 11, 19);
+      c.save(); c.shadowColor = 'rgba(90,55,0,.35)'; c.shadowBlur = 24; c.shadowOffsetY = 10; dolu(c, 11, 8, 83, 42, 5, '#fff'); c.restore();
+      cizgili(c, 13, 10, 79, 38, 3.6, '#cc2b2b', .9); cizgili(c, 14.6, 11.6, 75.8, 34.8, 2.6, '#1c5aa6', .4);
+      yaziCiz(c, b.okul, EW / 2, 17.5, 4.6, 68, '#cc2b2b', 600); c.fillStyle = '#9db8d6'; c.fillRect(20, 21.3, 65, .3); c.fillRect(20, 44.4, 65, .3);
+      c.save(); c.shadowColor = 'rgba(90,55,0,.35)'; c.shadowBlur = 24; c.shadowOffsetY = 10; dolu(c, 21, 54, 63, 63, 6, '#fff'); c.restore();
+      ['#cc2b2b', '#1c5aa6', '#1f8a5b', '#e07b1a'].forEach((r, i) => { const x = i % 2 ? 84 : 21, y = i > 1 ? 117 : 54; c.save(); c.translate(x, y); c.scale(i % 2 ? -1 : 1, i > 1 ? -1 : 1); c.beginPath(); c.moveTo(0, 13); c.lineTo(0, 6); c.arcTo(0, 0, 6, 0, 6); c.lineTo(13, 0); c.strokeStyle = r; c.lineWidth = 2; c.lineCap = 'round'; c.stroke(); c.restore(); });
+      // Kalem
+      const y = 123, h = 18; dolu(c, 5, y, 11, h, 3, '#e98a9b'); c.fillStyle = '#b9c2cd'; c.fillRect(12, y, 6, h); c.fillStyle = '#8f9aa8'; c.fillRect(13.5, y, .7, h); c.fillRect(15.6, y, .7, h);
+      c.fillStyle = '#d63434'; c.fillRect(18, y, 63, h); c.fillStyle = '#b02222'; c.fillRect(18, y + h * .74, 63, h * .26); c.fillStyle = '#e85a5a'; c.fillRect(18, y, 63, h * .15);
+      c.beginPath(); c.moveTo(81, y); c.lineTo(100, y + h / 2); c.lineTo(81, y + h); c.closePath(); c.fillStyle = '#f3d3a4'; c.fill(); c.beginPath(); c.moveTo(93.6, y + 6); c.lineTo(100, y + h / 2); c.lineTo(93.6, y + h - 6); c.closePath(); c.fillStyle = '#14263b'; c.fill();
+      yaziCiz(c, QR_SLOGAN, 49.5, y + 6.5, 6.6, 58, '#fff', 700); yaziCiz(c, QR_ALT, 49.5, y + 12.7, 3.5, 58, '#fff', 500);
+    } },
+  { k: 'tahta', ad: 'Kara tahta', isim: { x: 24, y: 20, w: 57, h: 26, renk: '#fdfdf6' }, qr: { x: 28, y: 60, b: 49, renk: '#17352a' },
+    ciz(c, b) {
+      const w = c.createLinearGradient(0, 0, EW, 0); w.addColorStop(0, '#9a6230'); w.addColorStop(.5, '#c48a4e'); w.addColorStop(1, '#8f5827'); c.fillStyle = w; c.fillRect(0, 0, EW, EH);
+      c.strokeStyle = 'rgba(80,42,10,.35)'; c.lineWidth = .25; for (let i = 0; i < 26; i++) { c.beginPath(); c.moveTo(0, i * 6 + 1); c.bezierCurveTo(30, i * 6 + 3, 70, i * 6 - 2, EW, i * 6 + 2); c.stroke(); }
+      dolu(c, 6, 6, EW - 12, 127, 1.5, '#5f3a17'); const g = c.createRadialGradient(52, 50, 8, 52, 70, 95); g.addColorStop(0, '#2d6a53'); g.addColorStop(1, '#17402f'); dolu(c, 7.2, 7.2, EW - 14.4, 124.6, 1, g);
+      c.save(); kutuYol(c, 7.2, 7.2, EW - 14.4, 124.6, 1); c.clip(); c.lineCap = 'round'; [[14, 28, 60, 14], [50, 50, 96, 34], [10, 128, 70, 112]].forEach(([a, y1, d, y2]) => { c.strokeStyle = 'rgba(255,255,255,.045)'; c.lineWidth = 9; c.beginPath(); c.moveTo(a, y1); c.lineTo(d, y2); c.stroke(); }); c.restore();
+      yaziCiz(c, b.okul, EW / 2, 14, 4.6, 76, '#ffe48a', 500);
+      c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = .9; c.lineCap = 'round'; c.beginPath(); c.moveTo(30, 49.5); c.quadraticCurveTo(52, 47.4, 75, 49.2); c.stroke(); c.beginPath(); c.moveTo(38, 51.8); c.quadraticCurveTo(54, 50.4, 67, 51.5); c.stroke();
+      [['lamba', 16.5, 30, '#ffe48a', -.2], ['priz', 88.5, 30, '#ffb3a0', .25], ['su', 14.3, 72, '#a5dcff', 0], ['masa', 14.3, 96, '#ffd3a1', 0], ['tahta', 90.7, 72, '#d5c4ff', 0], ['isi', 90.7, 96, '#ffb3a0', 0]].forEach(([i, x, y, r, d]) => ikonCiz(c, i, x, y, 11.5, r, 1.7, d));
+      c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 22; c.shadowOffsetY = 10; c.fillStyle = '#fffef8'; c.fillRect(22.5, 54.5, 60, 60); c.restore();
+      [[23, 55.5, -.75], [82, 55.5, .75]].forEach(([x, y, d]) => { c.save(); c.translate(x, y); c.rotate(d); c.fillStyle = 'rgba(255,214,92,.92)'; c.fillRect(-7, -2.4, 14, 4.8); c.restore(); });
+      yaziCiz(c, QR_SLOGAN, EW / 2, 119.4, 6.8, 76, '#fdfdf6', 700); yaziCiz(c, QR_ALT, EW / 2, 125.4, 3.6, 76, '#ffe48a', 500);
+      dolu(c, 4, 133, EW - 8, 6, 1.5, '#7a4a1f'); c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(5, 133.4, EW - 10, .7);
+      [[16, '#fff'], [28, '#ffe48a'], [40, '#ff9d9d']].forEach(([x, r]) => dolu(c, x, 131.4, 9.5, 2.4, 1.1, r)); dolu(c, 70, 127.8 + 1.6, 18, 4.4, .8, '#2d3b55'); c.fillStyle = '#d9c7a3'; c.fillRect(70, 132.4, 18, 1.4);
+    } },
+  { k: 'robot', ad: 'Tamirci robot', isim: { x: 30, y: 7.5, w: 45, h: 20, renk: '#0c5a63' }, qr: { x: 29.5, y: 72.5, b: 46, renk: '#0d2f3b' },
+    ciz(c, b) {
+      const g = c.createLinearGradient(0, 0, 0, EH); g.addColorStop(0, '#19b3b0'); g.addColorStop(1, '#0a6f7d'); c.fillStyle = g; c.fillRect(0, 0, EW, EH);
+      c.save(); c.translate(EW / 2, 80); for (let i = 0; i < 18; i += 2) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 130, i * Math.PI / 9, (i + 1) * Math.PI / 9); c.closePath(); c.fillStyle = 'rgba(255,255,255,.075)'; c.fill(); } c.restore();
+      dolu(c, 24, 4.5, 57, 26, 9, '#fff'); c.beginPath(); c.moveTo(46, 30); c.lineTo(52.5, 36); c.lineTo(58, 30); c.closePath(); c.fillStyle = '#fff'; c.fill();
+      // kollar
+      c.strokeStyle = '#d9e4ec'; c.lineWidth = 6; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(21, 78); c.lineTo(11, 88); c.lineTo(12, 101); c.stroke(); c.beginPath(); c.moveTo(84, 78); c.lineTo(94, 72); c.lineTo(94, 58); c.stroke();
+      c.strokeStyle = '#a9bcc9'; c.lineWidth = .7; [[11, 88], [94, 72]].forEach(([x, y]) => { daire(c, x, y, 3.8, '#ffb52e'); });
+      daire(c, 12, 104, 4.6, '#ff6b4a'); daire(c, 94, 55, 4.6, '#ff6b4a');
+      // İngiliz anahtarı
+      c.save(); c.translate(94, 45); c.rotate(.2); dolu(c, -1.9, -7, 3.8, 20, 1.6, '#ffd45e'); daire(c, 0, -9.5, 5.4, '#ffd45e'); c.beginPath(); c.moveTo(-1.9, -16); c.lineTo(-1.9, -9); c.lineTo(1.9, -9); c.lineTo(1.9, -16); c.closePath(); c.fillStyle = '#17a5a5'; c.fill(); c.restore();
+      // kafa
+      c.strokeStyle = '#d9e4ec'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(34, 45); c.lineTo(30, 38); c.stroke(); daire(c, 29.5, 37, 2.6, '#ffb52e');
+      dolu(c, 25, 46, 5, 9, 2, '#ff6b4a'); dolu(c, 75, 46, 5, 9, 2, '#ff6b4a'); dolu(c, 29, 39.5, 47, 22, 7, '#f7fafc'); dolu(c, 33, 43, 39, 15, 5, '#0d2f3b');
+      daire(c, 43, 49.5, 3.5, '#6ff0e0'); daire(c, 62, 49.5, 3.5, '#6ff0e0'); daire(c, 44.2, 48.4, 1.1, '#fff'); daire(c, 63.2, 48.4, 1.1, '#fff'); c.strokeStyle = '#6ff0e0'; c.lineWidth = 1; c.beginPath(); c.arc(52.5, 50.5, 3.6, .35, Math.PI - .35); c.stroke();
+      dolu(c, 46, 61, 13, 5, 1, '#a9bcc9');
+      // gövde
+      dolu(c, 19, 65, 67, 61, 8, '#d9e4ec'); dolu(c, 19, 64, 67, 60, 8, '#f7fafc'); dolu(c, 24.5, 67.5, 56, 56, 3.5, '#fff'); cizgili(c, 24.5, 67.5, 56, 56, 3.5, '#19a5a8', 1);
+      dolu(c, 31, 124.5, 12, 4.5, 2, '#a9bcc9'); dolu(c, 62, 124.5, 12, 4.5, 2, '#a9bcc9');
+      yaziCiz(c, QR_SLOGAN, EW / 2, 134.6, 6.6, 90, '#fff', 700); yaziCiz(c, QR_ALT, EW / 2, 140, 3.6, 90, '#fff2c4', 500); yaziCiz(c, b.okul, EW / 2, 144.6, 3.2, 90, '#fff', 500);
+    } },
+  { k: 'renkli', ad: 'Renkli', isim: { x: 12, y: 17, w: 81, h: 28, renk: '#fff' }, qr: { x: 27.5, y: 54.5, b: 50, renk: '#1b1650' },
+    ciz(c, b) {
+      const g = c.createLinearGradient(0, 0, EW, EH); g.addColorStop(0, '#12339c'); g.addColorStop(.5, '#6b2690'); g.addColorStop(1, '#d11d62'); c.fillStyle = g; c.fillRect(0, 0, EW, EH);
+      daire(c, 98, 6, 34, 'rgba(255,255,255,.08)'); daire(c, 4, 112, 40, 'rgba(255,255,255,.07)'); daire(c, 96, 138, 26, 'rgba(255,201,60,.18)');
+      yaziCiz(c, b.okul, EW / 2, 11.5, 5, 86, '#fff', 600);
+      c.save(); c.shadowColor = 'rgba(15,5,50,.5)'; c.shadowBlur = 34; c.shadowOffsetY = 14; dolu(c, 20.5, 47.5, 64, 64, 8, '#fff'); c.restore();
+      const t = [['tahta', '#5b3fc4'], ['lamba', '#e09a00'], ['priz', '#e2571a'], ['masa', '#8a5a34'], ['su', '#1673c7'], ['isi', '#c92f3c']];
+      t.forEach(([i, r], n) => { const x = 15 + n * 15; dolu(c, x - 6, 115.5, 12, 12, 3.6, '#fff'); dolu(c, x - 5.2, 116.3, 10.4, 10.4, 3, r); ikonCiz(c, i, x, 121.5, 7.4, '#fff', 2.1); });
+      yaziCiz(c, QR_SLOGAN, EW / 2, 134.5, 8, 88, '#ffd95c', 700); yaziCiz(c, QR_ALT, EW / 2, 141.8, 4.1, 88, '#fff', 500);
+    } }
+];
+YOLLAR.kitap = 'M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14';
+YOLLAR.elma = 'M12 8c-2-2-7-1.5-7 4 0 4 2.5 8 5 8 1 0 1-.5 2-.5s1 .5 2 .5c2.5 0 5-4 5-8 0-5.5-5-6-7-4zM12 8c0-2 .5-4 2.5-5';
+YOLLAR.cetvel = 'M2 8h20v8H2zM6 8v3M10 8v4M14 8v3M18 8v4';
+YOLLAR.canta = 'M6 9a6 6 0 0 1 12 0v11H6zM9.5 4V2.500h5V4M9 14h6v6M9 20v-6M9 9h6';
+
+// Kodun koyu karelerini verir. Ortası logoya ayrılır; %25 hata payı (Q) bunu karşılar.
+function qrParcalari(adres, logolu) {
+  const q = qrcode(0, 'Q'); q.addData(adres); q.make();
+  const n = q.getModuleCount(), o = logolu ? Math.ceil(n * .2) : 0, a = Math.floor((n - o) / 2), nokta = [];
+  const koseMi = (i, j) => (i < 7 && j < 7) || (i < 7 && j >= n - 7) || (i >= n - 7 && j < 7);
+  const ortaMi = (i, j) => o && i >= a && i < n - a && j >= a && j < n - a;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j) && !koseMi(i, j) && !ortaMi(i, j)) nokta.push([j, i]);
+  return { n, nokta, a, orta: o ? n - 2 * a : 0, kose: [[0, 0], [n - 7, 0], [0, n - 7]] };
+}
+// Aynı kodu hem ekrana (canvas) hem PDF'e çizer; kutu(x, y, w, h, koyuMu).
+// Kareler bilerek köşelidir: yuvarlatılınca bazı telefonlar kodu okuyamıyor.
+function qrCiz(p, k, kutu) {
+  const m = k.b / p.n;
+  for (let i = 0; i < p.nokta.length;) { // yan yana kareler tek parça, arada beyaz çizgi kalmaz
+    const [x, y] = p.nokta[i]; let u = 1;
+    while (p.nokta[i + u] && p.nokta[i + u][1] === y && p.nokta[i + u][0] === x + u) u++;
+    kutu(k.x + x * m, k.y + y * m, u * m, m * 1.02, true); i += u;
+  }
+  p.kose.forEach(([x, y]) => [[0, 7, true], [1, 5, false], [2, 3, true]].forEach(([a, w, koyu]) => kutu(k.x + (x + a) * m, k.y + (y + a) * m, w * m, w * m, koyu)));
+}
+const tuval = (w, h, olcek) => { const t = document.createElement('canvas'); t.width = Math.round(w * olcek); t.height = Math.round(h * olcek); const c = t.getContext('2d'); c.scale(olcek, olcek); return [t, c]; };
+async function etiketHazirla(logoAdres) {
+  try { await Promise.all([500, 600, 700].map(k => document.fonts.load(k + ' 20px Lexend', 'ŞğİıA4'))); } catch (e) {}
+  return new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = logoAdres || 'icon-192.png'; });
+}
+// Ekrandaki önizleme: etiketin tamamı tek resim
+function etiketResmi(t, b, g, s, olcek) {
+  const [r, c] = tuval(EW, EH, olcek);
+  t.ciz(c, b); isimCiz(c, konum(g, s), t.isim);
+  const p = qrParcalari(qrAdresi(g, s), !!b.logo);
+  qrCiz(p, t.qr, (x, y, w, h, koyu) => { c.fillStyle = koyu ? t.qr.renk : '#fff'; c.fillRect(x, y, w, h); });
+  if (b.logo) logoCiz(c, b.logo, t.qr.x + t.qr.b / 2, t.qr.y + t.qr.b / 2, p.orta * t.qr.b / p.n * .92);
+  return r;
+}
+async function qrPdf(yerler, okul, logoAdres, tasarim, durum) {
   await betikYukle(CDN + 'jspdf/2.5.1/jspdf.umd.min.js');
-  const { doc, F, t } = await pdfAc({ orientation: 'portrait' });
-  const G = 105, Y = 99; // A4'te 2 x 3 etiket
-  yerler.forEach(([g, s], n) => {
-    if (n && n % 6 === 0) doc.addPage();
-    const x = (n % 2) * G, y = Math.floor((n % 6) / 2) * Y, orta = x + G / 2;
-    doc.setDrawColor(190, 197, 210); doc.setLineWidth(.2); doc.setLineDashPattern([2, 2], 0); doc.rect(x, y, G, Y); doc.setLineDashPattern([], 0);
-    doc.setFillColor(27, 42, 78); doc.rect(x + 6, y + 6, G - 12, 24, 'F');
-    const ad = t(konum(g, s)); let boy = 40;
-    doc.setFont(F, 'bold'); doc.setTextColor(255, 255, 255); doc.setFontSize(boy);
-    while (doc.getTextWidth(ad) > G - 22 && boy > 10) { boy -= 1; doc.setFontSize(boy); }
-    doc.text(ad, orta, y + 18 + boy * .125, { align: 'center' });
-    const q = qrcode(0, 'M'); q.addData(qrAdresi(g, s)); q.make();
-    const m = q.getModuleCount(), k = 46 / m, sx = orta - 23, sy = y + 33;
-    doc.setFillColor(0, 0, 0);
-    for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) if (q.isDark(i, j)) { let u = 1; while (j + u < m && q.isDark(i, j + u)) u++; doc.rect(sx + j * k, sy + i * k, k * u + .02, k + .02, 'F'); j += u; }
-    doc.setTextColor(30, 38, 56); doc.setFontSize(12); doc.text(t('Arıza bildirmek için okutun'), orta, y + 86, { align: 'center' });
-    doc.setFont(F, 'normal'); doc.setFontSize(9); doc.setTextColor(90, 100, 120); doc.text(t(okul), orta, y + 92, { align: 'center' });
-  });
+  const logo = await etiketHazirla(logoAdres), b = { okul, logo }, t = QR_TASARIM.find(x => x.k === tasarim) || QR_TASARIM[0];
+  const doc = new jspdf.jsPDF({ orientation: 'portrait', compress: true }), O = .93; // kenar payı: yazıcı kırpmasın
+  const [zemin, zc] = tuval(EW, EH, 11.8); t.ciz(zc, b); const zeminVeri = zemin.toDataURL('image/jpeg', .93); // zemin PDF'e bir kez girer
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), koyuR = rgb(t.qr.renk);
+  let logoVeri = null; if (logo) { const [lt, lc] = tuval(30, 30, 14); logoCiz(lc, logo, 15, 15, 30); logoVeri = lt.toDataURL('image/png'); }
+  for (let n = 0; n < yerler.length; n++) {
+    const [g, s] = yerler[n];
+    if (n && n % 4 === 0) { doc.addPage(); durum(n + ' / ' + yerler.length); await new Promise(r => setTimeout(r)); }
+    const X = (n % 2) * EW, Y = Math.floor((n % 4) / 2) * EH, dx = X + EW * (1 - O) / 2, dy = Y + EH * (1 - O) / 2, P = v => v * O;
+    doc.setDrawColor(170, 178, 192); doc.setLineWidth(.15); doc.setLineDashPattern([1.5, 1.5], 0); doc.rect(X, Y, EW, EH); doc.setLineDashPattern([], 0);
+    doc.addImage(zeminVeri, 'JPEG', dx, dy, P(EW), P(EH), 'zemin', 'FAST');
+    const [it, ic] = tuval(t.isim.w, t.isim.h, 9); isimCiz(ic, konum(g, s), { ...t.isim, x: 0, y: 0 });
+    doc.addImage(it.toDataURL('image/png'), 'PNG', dx + P(t.isim.x), dy + P(t.isim.y), P(t.isim.w), P(t.isim.h), 'ad' + n, 'FAST');
+    const p = qrParcalari(qrAdresi(g, s), !!logo);
+    qrCiz(p, t.qr, (x, y, w, h, koyu) => { doc.setFillColor(...(koyu ? koyuR : [255, 255, 255])); doc.rect(dx + P(x), dy + P(y), P(w), P(h), 'F'); });
+    if (logoVeri) { const l = p.orta * t.qr.b / p.n * .92; doc.addImage(logoVeri, 'PNG', dx + P(t.qr.x + (t.qr.b - l) / 2), dy + P(t.qr.y + (t.qr.b - l) / 2), P(l), P(l), 'logo', 'FAST'); }
+  }
   doc.save('QR_Etiketleri.pdf');
 }
 
@@ -1810,17 +1954,25 @@ function QrAyar({ kayitlar }) {
     return o;
   });
   const [diger, setDiger] = useState(depo.al('ariza_qr_diger') || '');
+  const [tasarim, setTasarim] = useState(QR_TASARIM.some(t => t.k === depo.al('ariza_qr_tasarim')) ? depo.al('ariza_qr_tasarim') : QR_TASARIM[0].k);
+  const [resimler, setResimler] = useState({});
+  useEffect(() => {
+    let iptal = false;
+    etiketHazirla(ayar.logo).then(logo => { if (iptal) return; const o = {}; QR_TASARIM.forEach(t => { try { o[t.k] = etiketResmi(t, { okul: okulAdi(ayar), logo }, CATEGORIES[3], 'A', 5).toDataURL('image/jpeg', .85); } catch (e) { console.error(e); } }); setResimler(o); });
+    return () => { iptal = true; };
+  }, [ayar.logo, ayar.schoolName, ayar.schoolSubtitle]);
   const [mesgul, setMesgul] = useState(false);
   const yaz = o => { setSecim(o); depo.yaz('ariza_qr', JSON.stringify(o)); };
   const siniflar = CATEGORIES.filter(c => c !== DIGER_YER), secili = g => (Array.isArray(secim[g]) ? secim[g] : []);
   const yerler = [...siniflar.flatMap(g => BRANCHES.filter(b => secili(g).includes(b)).map(b => [g, b])), ...[...new Set(diger.split(',').map(x => x.trim().slice(0, 60)).filter(Boolean))].map(x => [DIGER_YER, x])];
-  const yap = async () => { setMesgul(true); try { await qrPdf(yerler, okulAdi(ayar)); bildir('QR etiketleri indirildi'); } catch (e) { console.error(e); bildir('Etiketler hazırlanamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'); } setMesgul(false); };
+  const yap = async () => { setMesgul('Hazırlanıyor'); try { await qrPdf(yerler, okulAdi(ayar), ayar.logo, tasarim, d => setMesgul(d)); bildir('QR etiketleri indirildi'); } catch (e) { console.error(e); bildir('Etiketler hazırlanamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'); } setMesgul(false); };
   return html`<div className="form">
-    <p className="kucuk soluk">Öğretmen etiketi okutunca form o sınıf seçili açılır. Sınıfları seçin, PDF'i yazdırıp kapılara asın.</p>
+    <p className="kucuk soluk">Öğretmen etiketi okutunca form o sınıf seçili açılır. Tasarımı ve sınıfları seçin, PDF'i renkli yazdırıp kapılara asın. Bir A4'e dört etiket sığar.</p>
+    <div className="etiketler" role="group" aria-label="Etiket tasarımı">${QR_TASARIM.map(t => html`<button type="button" key=${t.k} aria-pressed=${tasarim === t.k} onClick=${() => { setTasarim(t.k); depo.yaz('ariza_qr_tasarim', t.k); }}>${resimler[t.k] ? html`<img src=${resimler[t.k]} alt="" />` : html`<i></i>`}<span>${t.ad}</span></button>`)}</div>
     <${Alan} ad="Sınıf" sinif="sec"><select value=${grup} onChange=${e => setGrup(e.target.value)}>${siniflar.map(c => html`<option key=${c} value=${c}>${c + (secili(c).length ? ' (' + secili(c).length + ' seçili)' : '')}</option>`)}</select><//>
     <div className="subeler" role="group" aria-label="Şubeler">${BRANCHES.map(b => html`<button type="button" key=${b} aria-pressed=${secili(grup).includes(b)} onClick=${() => yaz({ ...secim, [grup]: secili(grup).includes(b) ? secili(grup).filter(x => x !== b) : [...secili(grup), b] })}>${b}</button>`)}</div>
     <${Alan} ad="Diğer yerler (virgülle ayırın)"><input type="text" value=${diger} onChange=${e => { setDiger(e.target.value); depo.yaz('ariza_qr_diger', e.target.value); }} placeholder="Kütüphane, Konferans Salonu" /><//>
-    <button type="button" className="dugme ana tam" disabled=${!yerler.length || mesgul} onClick=${yap}>${mesgul ? 'Hazırlanıyor...' : yerler.length ? yerler.length + ' etiketi PDF indir' : 'Önce şube seçin'}</button></div>`;
+    <button type="button" className="dugme ana tam" disabled=${!yerler.length || mesgul} onClick=${yap}>${mesgul || (yerler.length ? yerler.length + ' etiketi PDF indir' : 'Önce şube seçin')}</button></div>`;
 }
 function CopAyar({ cop, geriAl }) {
   const { bildir } = React.useContext(Kabuk);
