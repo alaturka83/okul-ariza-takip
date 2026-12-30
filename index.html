@@ -527,8 +527,13 @@ dialog.tam { max-height: calc(100dvh - 20px); } dialog.tam .pencere-ust { paddin
 @media (max-width: 959px) { .tekmenu .alt { display: none; } .tekmenu .yaprak { padding-bottom: 20px; } .tekmenu .yanit-yaz { display: none; } }
 @media (max-height: 610px) { dialog.tam .notlar { max-height: 72px; } }
 @media (min-width: 620px) { .subeler { grid-template-columns: repeat(14, 1fr); } }
-.etiketler { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px 8px; } .etiketler button { grid-column: span 2; border: 0; background: none; padding: 0; font-weight: 600; font-size: 13px; line-height: 1.2; } .etiketler button:nth-child(4) { grid-column: 2 / span 2; } .etiketler img, .etiketler i { display: block; width: 100%; aspect-ratio: 105 / 148.5; border-radius: 8px; background: var(--dolgu); margin-bottom: 6px; box-shadow: 0 0 0 1px var(--cizgi); } .etiketler button[aria-pressed=true] img { box-shadow: 0 0 0 2px var(--kagit), 0 0 0 5px var(--vurgu); }
-@media (min-width: 620px) { .etiketler { grid-template-columns: repeat(5, 1fr); } .etiketler button, .etiketler button:nth-child(4) { grid-column: auto; } }
+.etiketler { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; } .etiketler button { align-self: start; border: 0; background: none; padding: 0; font-weight: 600; font-size: 12px; line-height: 1.2; } .etiketler img, .etiketler i { display: block; width: 100%; aspect-ratio: 105 / 148.5; border-radius: 8px; background: var(--dolgu); margin-bottom: 6px; box-shadow: 0 0 0 1px var(--cizgi); } .etiketler button[aria-pressed=true] img { box-shadow: 0 0 0 2px var(--kagit), 0 0 0 5px var(--vurgu); }
+@media (min-width: 620px) { .etiketler button { font-size: 14px; } }
+.dugme.wa { background: #0f6b45; border-color: transparent; color: #fff; } .dugme.wa:hover { background: #0b5436; }
+.benzer { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; border: 0; border-radius: 12px; background: var(--bekle-acik); color: var(--bekle); font-weight: 700; font-size: 14px; }
+.uyari-serit { padding: 8px 14px; min-height: 54px; margin-bottom: 10px; border-radius: 14px; line-height: 1.25; }
+.bolum-ic hr { width: 100%; margin: 4px 0; border: 0; border-top: 1.5px solid var(--cizgi); }
+@media (min-width: 960px) { .uyari-serit { max-width: 420px; position: relative; } }
 </style>
 </head>
 <body>
@@ -696,7 +701,7 @@ function hataMetni(e) {
   return 'İşlem tamamlanamadı' + (kod ? ' (' + kod + ')' : '') + '. Yeniden deneyin.';
 }
 
-function bildirimGonder(r) {
+function bildirimGonder(r, personel) {
   const mesaj = 'Takip No: ' + r.takipNo + '\n' +
     'Konum: ' + r.category + ' - ' + r.branch + '\n' +
     'Sorun: ' + r.actionType + '\n' +
@@ -706,7 +711,7 @@ function bildirimGonder(r) {
   // text/plain: Apps Script CORS ön kontrolünü (preflight) desteklemez.
   fetch(BILDIRIM_ARACI_URL, {
     method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ uygulama: 'ariza', mesaj }), keepalive: true
+    body: JSON.stringify({ uygulama: 'ariza', mesaj, personel: !!personel }), keepalive: true
   }).then(y => y.json()).then(s => { if (!s.ok) console.error('Bildirim iletilemedi:', s.hata); })
     .catch(e => console.error('Bildirim aracısına ulaşılamadı:', e));
 }
@@ -863,7 +868,7 @@ const YOLLAR = {
   indir: 'M12 3v12M7 10l5 5 5-5M5 20h14', uyari: 'M12 3L2 20h20zM12 10v4M12 17h.01', kopya: 'M8 8h12v13H8zM16 8V3H4v13h4', takvim: 'M3 5h18v16H3zM3 10h18M8 2v5M16 2v5',
   tahta: 'M3 4h18v12H3zM8 21l4-5 4 5', lamba: 'M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.6.6-.5 1.5-.5 1.5H9s.1-.9-.5-1.5', priz: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',
   masa: 'M3 8h18M5 8v12M19 8v12M5 13h14', kapi: 'M6 3h12v18H6zM3 21h18M14.5 12h.01', su: 'M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3', isi: 'M5 8v12M10 8v12M14 8v12M19 8v12M3 11h18M3 17h18M9 4c0-1 1-1 1-2M14 4c0-1 1-1 1-2',
-  diger: 'M5 12h.01M12 12h.01M19 12h.01', palet: 'M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.500h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8M7.5 11h.01M11 7h.01M15.5 8h.01', okul: 'M12 3l9 5-9 5-9-5zM6 10.500V17s2.5 2 6 2 6-2 6-2v-6.5', kalkan: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4', telefon: 'M7 2h10v20H7zM11 18h2'  , kalem: 'M4 20l4-1 11-11-3-3L5 16zM14 7l3 3', gecis: 'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7', ok: 'M6 9l6 6 6-6', harita: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'
+  diger: 'M5 12h.01M12 12h.01M19 12h.01', palet: 'M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.500h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8M7.5 11h.01M11 7h.01M15.5 8h.01', okul: 'M12 3l9 5-9 5-9-5zM6 10.500V17s2.5 2 6 2 6-2 6-2v-6.5', kalkan: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4', telefon: 'M7 2h10v20H7zM11 18h2'  , gonder: 'M21 3L3 10.5l7 3 3 7zM21 3L10 13.5', kalem: 'M4 20l4-1 11-11-3-3L5 16zM14 7l3 3', gecis: 'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7', ok: 'M6 9l6 6 6-6', harita: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'
 };
 function Ikon({ ad, boy = 20 }) {
   return html`<svg width=${boy} height=${boy} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth=${ad === 'diger' ? 3 : 2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d=${YOLLAR[ad]} /></svg>`;
@@ -1311,7 +1316,7 @@ async function qrPdf(yerler, okul, logoAdres, tasarim, durum) {
 // ARIZA BİLDİRİM FORMU (öğretmen ve yönetici ortak, tek ekran)
 // ============================================================
 function ArizaFormu({ yonetici, user, kayitlar, bitti, takibeAl, qr }) {
-  const { bildir } = React.useContext(Kabuk);
+  const { ayar, bildir } = React.useContext(Kabuk);
   const turler = yonetici ? YONETICI_TURLERI : OGRETMEN_TURLERI;
   const eskiGrup = depo.al('ariza_grup'), eskiSube = depo.al('ariza_sube');
   const [grup, setGrup] = useState(qr ? qr.grup : !yonetici && CATEGORIES.includes(eskiGrup) && eskiGrup !== DIGER_YER ? eskiGrup : '');
@@ -1400,7 +1405,7 @@ function ArizaFormu({ yonetici, user, kayitlar, bitti, takibeAl, qr }) {
       kimlik.current = null;
       if (!yonetici) {
         depo.yaz('ariza_isim', buyuk(isim)); depo.yaz('ariza_grup', grup); depo.yaz('ariza_sube', sube);
-        if (!kayit.tekrar) bildirimGonder(kayit);
+        if (!kayit.tekrar) bildirimGonder(kayit, ayar.personelBildirim);
       }
       setNot(''); setFotolar([]); setTur(''); setYer(''); setDenendi(false); gorulen.current = '';
       bitti(kayit);
@@ -1524,6 +1529,22 @@ function Taleplerim({ user, izlenen, izle, birak, ac }) {
 // ============================================================
 const ayniAcik = (r, kayitlar) => (acikMi(r) ? kayitlar.filter(x => x.id !== r.id && acikMi(x) && ayniAriza(x, r)) : []);
 
+// ---------- WhatsApp ----------
+// Numara yalnızca yöneticinin cihazında durur: ayarlar belgesini siteyi açan herkes okuyabilir.
+function telefonDuzelt(s) {
+  let n = String(s || '').replace(/\D/g, '').replace(/^00/, '');
+  if (/^05\d{9}$/.test(n)) n = '9' + n;
+  else if (/^5\d{9}$/.test(n)) n = '90' + n;
+  return /^\d{11,15}$/.test(n) ? n : '';
+}
+function whatsappAdresi(r) {
+  const f = fotoSay(r);
+  const metin = ['🔧 *' + konumu(r) + ': ' + turAdi(r.actionType) + '*', String(r.notes || '').trim(), '',
+    'Bildiren: ' + (r.reporterName || 'Yönetici'), 'Tarih: ' + tarihYaz(r.date), r.takipNo ? 'Takip no: ' + r.takipNo : null,
+    f ? 'Fotoğraf: ' + f + ' adet, uygulamada' : null, '', location.origin + location.pathname.replace(/index\.html$/, '')].filter(x => x !== null).join('\n');
+  return 'https://wa.me/' + telefonDuzelt(depo.al('ariza_personel_tel')) + '?text=' + encodeURIComponent(metin);
+}
+
 function Ayrinti({ r, kayitlar, durumDegistir, notEkle, notSil, sil, ac, sec, personel }) {
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState('');
@@ -1544,12 +1565,13 @@ function Ayrinti({ r, kayitlar, durumDegistir, notEkle, notSil, sil, ac, sec, pe
     <${FotoSirasi} r=${r} ac=${ac} gorevli=${true} />
     <dl className="bilgi"><div><dt>Bildiren</dt><dd>${r.reporterName || 'Yönetici'}</dd></div><div><dt>Tarih</dt><dd>${tarihYaz(r.date)}</dd></div><div><dt>Takip no</dt><dd>${r.takipNo || 'Yok'}</dd></div>
       <div><dt>${acikMi(r) ? 'Bekleme' : 'Çözülme'}</dt><dd>${acikMi(r) ? (yasi(r) ? yasi(r) + ' gün' : 'Bugün') : zamanYaz(r.cozulmeZamani) || '-'}${r.sonIslem === 'Personel' && durumu(r) !== YENI && html`<small className="soluk"> (personel)</small>`}</dd></div></dl>
-    ${(ayni.length > 0 || !personel) && html`<div className="ayrinti-alt">${ayni.length > 0 ? html`<button type="button" className="dugme" onClick=${() => sec(ayni[0].id)}><${Ikon} ad="uyari" boy=${17} />${ayni.length} benzer açık kayıt</button>` : html`<span></span>`}${!personel && html`<button type="button" className="dugme sil" disabled=${mesgul} onClick=${() => yap(() => sil(r))}><${Ikon} ad="cop" boy=${17} />Çöpe at</button>`}</div>`}
+    ${ayni.length > 0 && html`<button type="button" className="benzer" onClick=${() => sec(ayni[0].id)}><${Ikon} ad="uyari" boy=${16} />${ayni.length} benzer açık kayıt daha var</button>`}
+    ${!personel && html`<div className="ayrinti-alt"><a className="dugme wa" href=${whatsappAdresi(r)} target="_blank" rel="noopener"><${Ikon} ad="gonder" boy=${18} />WhatsApp'a gönder</a>${!personel && html`<button type="button" className="dugme sil" disabled=${mesgul} onClick=${() => yap(() => sil(r))}><${Ikon} ad="cop" boy=${17} />Çöpe at</button>`}</div>`}
   </div>`;
 }
 
 const genisMi = () => window.matchMedia('(min-width: 960px)').matches;
-function Talepler({ kayitlar, durumDegistir, notEkle, notSil, personel, sil, ac, secili, setSecili, suzgec, setSuzgec, arama, setArama }) {
+function Talepler({ kayitlar, durumDegistir, notEkle, notSil, personel, sil, ac, secili, setSecili, suzgec, setSuzgec, arama, setArama, bildirim }) {
   const { bildir } = React.useContext(Kabuk);
   const [adet, setAdet] = useState(40);
   const [genis, setGenis] = useState(genisMi());
@@ -1572,7 +1594,7 @@ function Talepler({ kayitlar, durumDegistir, notEkle, notSil, personel, sil, ac,
   const ust = html`<div><div className="sayac" role="group" aria-label="Duruma göre süz">${[[YENI, 'Yeni', say(YENI)], [BEKLE, 'Bekleyen', say(BEKLE)], [TAMAM, 'Çözülen', say(TAMAM)], ['hepsi', 'Tümü', kayitlar.length]].map(([k, ad, n]) =>
       html`<button type="button" key=${k} aria-pressed=${suzgec === k} onClick=${() => setSuzgec(k)}><b>${n}</b>${ad}</button>`)}</div>
     <div className="ara talepler-ara"><${Ikon} ad="ara" /><input type="search" aria-label="Kayıtlarda ara" placeholder="Sınıf, sorun, kişi veya takip no" value=${arama} onChange=${e => setArama(e.target.value)} /></div></div>`;
-  return html`<${Sayfa} baslik="Talepler" ust=${ust}><div className="talepler">
+  return html`<${Sayfa} baslik="Talepler" ust=${ust}>${personel && html`<label className="kart anahtar uyari-serit"><span>Yeni talep uyarısı<small>${bildirim.acik ? 'Açık: uygulama açıkken ses çalar' : 'Kapalı'}</small></span><input type="checkbox" role="switch" checked=${bildirim.acik} onChange=${bildirim.degistir} /></label>`}<div className="talepler">
     ${liste.length === 0
       ? html`<div className="kart bos"><span className="rozet"><${Ikon} ad=${arama ? 'ara' : 'tik'} boy=${36} /></span><h2>${arama ? 'Aramayla eşleşen kayıt yok' : suzgec === YENI ? 'Yeni talep yok' : 'Bu bölümde kayıt yok'}</h2><p className="soluk">${arama ? 'Başka bir sözcük deneyin veya tüm kayıtlarda arayın.' : 'Yeni bir arıza bildirildiğinde burada görünür.'}</p>${suzgec !== 'hepsi' && html`<button type="button" className="dugme" onClick=${() => setSuzgec('hepsi')}>${arama ? 'Tüm kayıtlarda ara' : 'Tüm kayıtları göster'}</button>`}</div>`
       : html`<ul className="liste">${liste.slice(0, adet).map(k => { const c = ayniAcik(k, kayitlar).length, f = fotoSay(k), y = yasi(k), d = durumu(k); return html`<li key=${k.id} className=${'kart talep' + (genis && secili === k.id ? ' secili' : '')}>
@@ -1887,7 +1909,7 @@ function Giris({ kapat }) {
       let adres = eposta.trim();
       if (kim === 'personel') {
         const p = await ogretmenApp().firestore().collection(AYARLAR).doc('personel').get();
-        if (!p.exists) { setHata('Personel girişi henüz açılmamış. Yönetici, Ayarlar > Personel girişi bölümünden şifre belirlemeli.'); setMesgul(false); return; }
+        if (!p.exists) { setHata('Personel girişi henüz açılmamış. Yönetici, Ayarlar > Personel bölümünden şifre belirlemeli.'); setMesgul(false); return; }
         adres = p.data().eposta;
       }
       const P = firebase.auth.Auth.Persistence;
@@ -1919,8 +1941,9 @@ function Giris({ kapat }) {
 const Bolum = ({ k, acik, setAcik, ikon, ad, alt, children }) => html`<section className=${'kart bolum' + (acik === k ? ' acik' : '')}>
   <button type="button" className="bolum-bas" aria-expanded=${acik === k} onClick=${() => setAcik(acik === k ? '' : k)}><span className="rozet"><${Ikon} ad=${ikon} boy=${20} /></span><span className="bolum-ad"><b>${ad}</b><small>${alt}</small></span><${Ikon} ad="ok" boy=${20} /></button>
   ${acik === k && html`<div className="bolum-ic">${children}</div>`}</section>`;
-function PersonelAyar() {
-  const { bildir } = React.useContext(Kabuk);
+function PersonelAyar({ yaz }) {
+  const [tel, setTel] = useState(depo.al('ariza_personel_tel') || '');
+  const { ayar, bildir } = React.useContext(Kabuk);
   const [hesap, setHesap] = useState(undefined);
   const [sifre, setSifre] = useState('');
   const [mesgul, setMesgul] = useState(false);
@@ -1936,13 +1959,17 @@ function PersonelAyar() {
     setMesgul(false);
   };
   const kapat = async () => { try { await belge().delete(); bildir('Personel girişi kapatıldı'); } catch (x) { console.error(x); setHata(hataMetni(x)); } };
-  return html`<form className="form" onSubmit=${belirle}>
+  const telHatali = tel.trim() && !telefonDuzelt(tel);
+  return html`<div className="form"><${Alan} ad="WhatsApp numarası"><input type="tel" autoComplete="off" value=${tel} onChange=${e => { setTel(e.target.value); depo.yaz('ariza_personel_tel', e.target.value.trim() || null); }} placeholder="05xx xxx xx xx" /><//>
+    <p className=${'kucuk ' + (telHatali ? 'hata-yazi' : 'soluk')}>${telHatali ? 'Numara eksik görünüyor. 05 ile başlayan 11 haneyi yazın.' : 'Talep ayrıntısındaki "WhatsApp\'a gönder" bu numarayı açar. Boşsa kişiyi siz seçersiniz. Numara yalnızca bu cihazda saklanır.'}</p>
+    <label className="anahtar"><span>Telegram'dan da haber ver<small>Uygulama kapalıyken de ulaşır. Önce Kod.gs içindeki personel kurulumu yapılmalı.</small></span><input type="checkbox" role="switch" checked=${ayar.personelBildirim} onChange=${e => yaz({ personelBildirim: e.target.checked }, e.target.checked ? 'Personele Telegram bildirimi açıldı' : 'Personele Telegram bildirimi kapatıldı')} /></label>
+    <hr /><form className="form" onSubmit=${belirle}>
     <p className="kucuk soluk">Personel talepleri görür, "Bekliyor" ve "Çözüldü" işaretler. Silemez, not yazamaz, diğer sayfaları göremez.</p>
     <${Alan} ad=${hesap ? 'Yeni şifre' : 'Personel şifresi'}><input type="text" autoComplete="off" autoCapitalize="none" value=${sifre} onChange=${e => setSifre(e.target.value)} /><//>
     ${hata && html`<${Uyari} hata=${true}>${hata}<//>`}
     <button type="submit" className="dugme ana tam" disabled=${mesgul || hesap === undefined}>${mesgul ? 'Kaydediliyor...' : hesap ? 'Şifreyi değiştir' : 'Personel girişini aç'}</button>
     ${hesap && html`<p className="kucuk soluk">Giriş ${zamanYaz(hesap.tarih)} tarihinde açıldı. Şifre değişince personelin açık oturumları da kapanır.</p>`}
-    ${hesap && html`<button type="button" className="dugme sil tam" onClick=${kapat}>Personel girişini kapat</button>`}</form>`;
+    ${hesap && html`<button type="button" className="dugme sil tam" onClick=${kapat}>Personel girişini kapat</button>`}</form></div>`;
 }
 function QrAyar({ kayitlar }) {
   const { ayar, bildir } = React.useContext(Kabuk);
@@ -2038,7 +2065,7 @@ function Ayarlar({ kaydet, bildirim, cikis, kayitlar, cop, geriAl }) {
       <button type="submit" className="dugme ana tam">Kaydet</button></form><//>
     <${Bolum} k="bildirim" ...${b} ikon="zil" ad="Bildirim" alt=${bildirim.acik ? 'Bu cihazda açık' : 'Bu cihazda kapalı'}>
       <label className="anahtar"><span>Yeni talep gelince uyar<small>Uygulama açıkken ses çalar ve bildirim gösterir.</small></span><input type="checkbox" role="switch" checked=${bildirim.acik} onChange=${bildirim.degistir} /></label><//>
-    <${Bolum} k="personel" ...${b} ikon="kalkan" ad="Personel girişi" alt="Hizmetli yalnızca talepleri görür"><${PersonelAyar} /><//>
+    <${Bolum} k="personel" ...${b} ikon="kalkan" ad="Personel" alt="WhatsApp, bildirim ve giriş şifresi"><${PersonelAyar} yaz=${yaz} /><//>
     <${Bolum} k="qr" ...${b} ikon="harita" ad="QR etiketleri" alt="Sınıf kapıları için"><${QrAyar} kayitlar=${kayitlar} /><//>
     <${Bolum} k="cop" ...${b} ikon="cop" ad="Çöp kutusu" alt=${cop.length ? cop.length + ' kayıt' : 'Boş'}><${CopAyar} cop=${cop} geriAl=${geriAl} /><//>
     <${Bolum} k="yedek" ...${b} ikon="indir" ad="Yedek ve fotoğraflar" alt="Yedek al, eski fotoğrafları temizle"><${YedekAyar} kayitlar=${kayitlar} cop=${cop} yaz=${yaz} /><//>
@@ -2096,7 +2123,7 @@ function App() {
   const [cop, setCop] = useState([]);
   const [qr, setQr] = useState(QR_YER);
   const [kayitlar, setKayitlar] = useState(null);
-  const [ayar, setAyar] = useState({ schoolName: 'Arıza Takip', schoolSubtitle: 'Okul teknik destek sistemi', logoDataUrl: '', tema: depo.al('ariza_tema') || 'simge', logo: '', fotoSaklama: 12 });
+  const [ayar, setAyar] = useState({ schoolName: 'Arıza Takip', schoolSubtitle: 'Okul teknik destek sistemi', logoDataUrl: '', tema: depo.al('ariza_tema') || 'simge', logo: '', fotoSaklama: 12, personelBildirim: false });
   const [pencere, setPencere] = useState('');
   const [resim, setResimHam] = useState(null); // { liste, i }
   const setResim = useCallback((liste, i) => setResimHam({ liste, i }), []);
@@ -2159,6 +2186,7 @@ function App() {
         ['schoolName', 'schoolSubtitle', 'logoDataUrl'].forEach(k => { if (typeof v[k] === 'string') y[k] = v[k]; });
         y.tema = TEMALAR.some(t => t[0] === v.tema) ? v.tema : 'simge';
         y.fotoSaklama = saklamaAyi(v.fotoSaklama);
+        y.personelBildirim = v.personelBildirim === true;
         temaUygula(y.tema);
         setAyar(a => ({ ...a, ...y }));
       },
@@ -2258,6 +2286,7 @@ function App() {
     try { if ('Notification' in window) izin = await Notification.requestPermission(); } catch (e) {}
     setMesaj(izin === 'granted' ? 'Uyarılar açık' : 'Yalnızca ses çalacak; tarayıcı bildirim izni kapalı');
   };
+  const bildirim = { acik: bildirimAcik && izinVar, degistir: bildirimDegistir };
   const kur = async () => {
     if (!kurulumOlayi) { setPencere('kur'); return; }
     const o = kurulumOlayi; kurulumOlayi = null; o.prompt(); await o.userChoice;
@@ -2283,11 +2312,11 @@ function App() {
     ${sayfa === 'bildir' && (fis ? html`<${Fis} kayit=${fis} yeni=${() => setFis(null)} takip=${() => { setFis(null); git('taleplerim'); }} />`
       : html`<${ArizaFormu} key="o" user=${user} qr=${qr} bitti=${r => { setQr(null); setMesajHam(null); setFis(r); window.scrollTo(0, 0); }} takibeAl=${r => { izle(r); git('taleplerim'); }} />`)}
     ${sayfa === 'taleplerim' && html`<${Taleplerim} user=${user} izlenen=${izlenen} izle=${izle} birak=${id => izlemeYaz(izlenen.filter(x => x !== id))} ac=${setResim} />`}
-    ${sayfa === 'talepler' && html`<${Talepler} kayitlar=${kayitlar} durumDegistir=${durumDegistir} notEkle=${notEkle} notSil=${notSil} personel=${rol === 'personel'} sil=${sil} ac=${setResim} secili=${secili} setSecili=${setSecili} suzgec=${suzgec} setSuzgec=${setSuzgec} arama=${arama} setArama=${setArama} />`}
+    ${sayfa === 'talepler' && html`<${Talepler} kayitlar=${kayitlar} durumDegistir=${durumDegistir} notEkle=${notEkle} notSil=${notSil} personel=${rol === 'personel'} sil=${sil} ac=${setResim} secili=${secili} setSecili=${setSecili} suzgec=${suzgec} setSuzgec=${setSuzgec} arama=${arama} setArama=${setArama} bildirim=${bildirim} />`}
     ${sayfa === 'kayit' && html`<${ArizaFormu} key="y" yonetici=${true} user=${user} kayitlar=${kayitlar} bitti=${r => setMesaj('Kayıt eklendi, takip no ' + r.takipNo)} />`}
     ${sayfa === 'istatistik' && html`<${Istatistik} kayitlar=${kayitlar} kayitAc=${r => { setSuzgec(durumu(r)); setArama(''); setSecili(r.id); git('talepler'); }} yerAc=${ad => { setSuzgec('hepsi'); setArama(ad); setSecili(null); git('talepler'); }} />`}
     ${sayfa === 'rapor' && html`<${Rapor} kayitlar=${kayitlar} />`}
-    ${sayfa === 'ayarlar' && html`<${Ayarlar} kaydet=${ayarKaydet} bildirim=${{ acik: bildirimAcik && izinVar, degistir: bildirimDegistir }} cikis=${cikis} kayitlar=${kayitlar} cop=${cop} geriAl=${geriAl} />`}
+    ${sayfa === 'ayarlar' && html`<${Ayarlar} kaydet=${ayarKaydet} bildirim=${bildirim} cikis=${cikis} kayitlar=${kayitlar} cop=${cop} geriAl=${geriAl} />`}
     <nav className="alt" aria-label="Ana menü">${menu}</nav>
     ${pencere === 'giris' && html`<${Giris} kapat=${() => setPencere('')} />`}
     ${pencere === 'kur' && html`<${Pencere} baslik="Uygulamayı cihaza ekle" kapat=${() => setPencere('')}><ol className="adimlar">${kurulumAdimlari().map((a, i) => html`<li key=${i}>${a}</li>`)}</ol><//>`}
