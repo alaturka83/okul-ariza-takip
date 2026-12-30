@@ -534,6 +534,9 @@ dialog.tam { max-height: calc(100dvh - 20px); } dialog.tam .pencere-ust { paddin
 .uyari-serit { padding: 8px 14px; min-height: 54px; margin-bottom: 10px; border-radius: 14px; line-height: 1.25; }
 .bolum-ic hr { width: 100%; margin: 4px 0; border: 0; border-top: 1.5px solid var(--cizgi); }
 @media (min-width: 960px) { .uyari-serit { max-width: 420px; position: relative; } }
+.a4-sec { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 14px; align-items: start; background: var(--dolgu); border-radius: 14px; padding: 12px; } .a4-sec p { font-size: 13.5px; line-height: 1.3; color: var(--soluk); margin-top: 9px; } .a4-sec p b { color: var(--metin); font: 600 16px/1.3 var(--bas); }
+.sirada { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 8px; } .sirada button { min-height: 44px; padding: 0; border: 1.5px solid var(--kenar); border-radius: 10px; background: var(--kagit); font: 600 17px/1 var(--bas); } .sirada button[aria-pressed=true] { background: var(--vurgu); border-color: var(--vurgu); color: var(--vurgu-ustu); }
+.a4 { display: grid; gap: 2px; align-content: start; width: 100%; aspect-ratio: 210 / 297; padding: 3px; background: #fff; box-shadow: 0 1px 3px rgba(10,15,40,.25), 0 6px 16px rgba(10,15,40,.16); border-radius: 2px; overflow: hidden; } .a4 img, .a4 i { display: block; width: 100%; aspect-ratio: 105 / 148.5; } .a4 i { box-shadow: inset 0 0 0 1px #d5dae6; }
 </style>
 </head>
 <body>
@@ -1290,20 +1293,24 @@ function etiketResmi(t, b, g, s, olcek) {
   if (b.logo) logoCiz(c, b.logo, t.qr.x + t.qr.b / 2, t.qr.y + t.qr.b / 2, p.orta * t.qr.b / p.n * .92);
   return r;
 }
-async function qrPdf(yerler, okul, logoAdres, tasarim, durum) {
+// A4'te bir sıraya n etiket: etiket A4 ile aynı oranda olduğundan alta da n sıra sığar
+const A4_PAY = 5; // yazıcının basamadığı kenar, mm
+const etiketOlcu = n => { const hucre = (210 - 2 * A4_PAY) / n; return { hucre, hucreY: hucre * EH / EW, en: hucre * .96, boy: hucre * .96 * EH / EW, sayfada: n * n }; };
+async function qrPdf(yerler, okul, logoAdres, tasarim, sirada, durum) {
   await betikYukle(CDN + 'jspdf/2.5.1/jspdf.umd.min.js');
   const logo = await etiketHazirla(logoAdres), b = { okul, logo }, t = QR_TASARIM.find(x => x.k === tasarim) || QR_TASARIM[0];
-  const doc = new jspdf.jsPDF({ orientation: 'portrait', compress: true }), O = .93; // kenar payı: yazıcı kırpmasın
-  const [zemin, zc] = tuval(EW, EH, 11.8); t.ciz(zc, b); const zeminVeri = zemin.toDataURL('image/jpeg', .93); // zemin PDF'e bir kez girer
+  const doc = new jspdf.jsPDF({ orientation: 'portrait', compress: true }), { hucre, hucreY, en, boy, sayfada } = etiketOlcu(sirada), O = en / EW, sol = A4_PAY, ust = (297 - hucreY * sirada) / 2;
+  const cozunurluk = Math.min(16, Math.max(6, 23.6 / sirada)); // yaklaşık 300 dpi
+  const [zemin, zc] = tuval(EW, EH, cozunurluk); t.ciz(zc, b); const zeminVeri = zemin.toDataURL('image/jpeg', .93); // zemin PDF'e bir kez girer
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), koyuR = rgb(t.qr.renk);
   let logoVeri = null; if (logo) { const [lt, lc] = tuval(30, 30, 14); logoCiz(lc, logo, 15, 15, 30); logoVeri = lt.toDataURL('image/png'); }
   for (let n = 0; n < yerler.length; n++) {
     const [g, s] = yerler[n];
-    if (n && n % 4 === 0) { doc.addPage(); durum(n + ' / ' + yerler.length); await new Promise(r => setTimeout(r)); }
-    const X = (n % 2) * EW, Y = Math.floor((n % 4) / 2) * EH, dx = X + EW * (1 - O) / 2, dy = Y + EH * (1 - O) / 2, P = v => v * O;
-    doc.setDrawColor(170, 178, 192); doc.setLineWidth(.15); doc.setLineDashPattern([1.5, 1.5], 0); doc.rect(X, Y, EW, EH); doc.setLineDashPattern([], 0);
+    if (n && n % sayfada === 0) { doc.addPage(); durum(n + ' / ' + yerler.length); await new Promise(r => setTimeout(r)); }
+    const X = sol + (n % sirada) * hucre, Y = ust + Math.floor((n % sayfada) / sirada) * hucreY, dx = X + (hucre - en) / 2, dy = Y + (hucreY - boy) / 2, P = v => v * O;
+    doc.setDrawColor(170, 178, 192); doc.setLineWidth(.15); doc.setLineDashPattern([1.5, 1.5], 0); doc.rect(X, Y, hucre, hucreY); doc.setLineDashPattern([], 0);
     doc.addImage(zeminVeri, 'JPEG', dx, dy, P(EW), P(EH), 'zemin', 'FAST');
-    const [it, ic] = tuval(t.isim.w, t.isim.h, 9); isimCiz(ic, konum(g, s), { ...t.isim, x: 0, y: 0 });
+    const [it, ic] = tuval(t.isim.w, t.isim.h, cozunurluk); isimCiz(ic, konum(g, s), { ...t.isim, x: 0, y: 0 });
     doc.addImage(it.toDataURL('image/png'), 'PNG', dx + P(t.isim.x), dy + P(t.isim.y), P(t.isim.w), P(t.isim.h), 'ad' + n, 'FAST');
     const p = qrParcalari(qrAdresi(g, s), !!logo);
     qrCiz(p, t.qr, (x, y, w, h, koyu) => { doc.setFillColor(...(koyu ? koyuR : [255, 255, 255])); doc.rect(dx + P(x), dy + P(y), P(w), P(h), 'F'); });
@@ -1983,6 +1990,7 @@ function QrAyar({ kayitlar }) {
   const [diger, setDiger] = useState(depo.al('ariza_qr_diger') || '');
   const [tasarim, setTasarim] = useState(QR_TASARIM.some(t => t.k === depo.al('ariza_qr_tasarim')) ? depo.al('ariza_qr_tasarim') : QR_TASARIM[0].k);
   const [resimler, setResimler] = useState({});
+  const [sirada, setSirada] = useState(() => { const n = Number(depo.al('ariza_qr_sirada')); return n >= 1 && n <= 5 ? n : 2; });
   useEffect(() => {
     let iptal = false;
     etiketHazirla(ayar.logo).then(logo => { if (iptal) return; const o = {}; QR_TASARIM.forEach(t => { try { o[t.k] = etiketResmi(t, { okul: okulAdi(ayar), logo }, CATEGORIES[3], 'A', 5).toDataURL('image/jpeg', .85); } catch (e) { console.error(e); } }); setResimler(o); });
@@ -1992,13 +2000,18 @@ function QrAyar({ kayitlar }) {
   const yaz = o => { setSecim(o); depo.yaz('ariza_qr', JSON.stringify(o)); };
   const siniflar = CATEGORIES.filter(c => c !== DIGER_YER), secili = g => (Array.isArray(secim[g]) ? secim[g] : []);
   const yerler = [...siniflar.flatMap(g => BRANCHES.filter(b => secili(g).includes(b)).map(b => [g, b])), ...[...new Set(diger.split(',').map(x => x.trim().slice(0, 60)).filter(Boolean))].map(x => [DIGER_YER, x])];
-  const yap = async () => { setMesgul('Hazırlanıyor'); try { await qrPdf(yerler, okulAdi(ayar), ayar.logo, tasarim, d => setMesgul(d)); bildir('QR etiketleri indirildi'); } catch (e) { console.error(e); bildir('Etiketler hazırlanamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'); } setMesgul(false); };
+  const olcu = etiketOlcu(sirada), sayfa = Math.ceil(yerler.length / olcu.sayfada), cm = mm => (mm / 10).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+  const yap = async () => { setMesgul('Hazırlanıyor'); try { await qrPdf(yerler, okulAdi(ayar), ayar.logo, tasarim, sirada, d => setMesgul(d)); bildir('QR etiketleri indirildi'); } catch (e) { console.error(e); bildir('Etiketler hazırlanamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'); } setMesgul(false); };
   return html`<div className="form">
-    <p className="kucuk soluk">Öğretmen etiketi okutunca form o sınıf seçili açılır. Tasarımı ve sınıfları seçin, PDF'i renkli yazdırıp kapılara asın. Bir A4'e dört etiket sığar.</p>
+    <p className="kucuk soluk">Öğretmen etiketi okutunca form o sınıf seçili açılır. Tasarımı ve sınıfları seçin, PDF'i renkli yazdırıp kapılara asın.</p>
     <div className="etiketler" role="group" aria-label="Etiket tasarımı">${QR_TASARIM.map(t => html`<button type="button" key=${t.k} aria-pressed=${tasarim === t.k} onClick=${() => { setTasarim(t.k); depo.yaz('ariza_qr_tasarim', t.k); }}>${resimler[t.k] ? html`<img src=${resimler[t.k]} alt="" />` : html`<i></i>`}<span>${t.ad}</span></button>`)}</div>
     <${Alan} ad="Sınıf" sinif="sec"><select value=${grup} onChange=${e => setGrup(e.target.value)}>${siniflar.map(c => html`<option key=${c} value=${c}>${c + (secili(c).length ? ' (' + secili(c).length + ' seçili)' : '')}</option>`)}</select><//>
     <div className="subeler" role="group" aria-label="Şubeler">${BRANCHES.map(b => html`<button type="button" key=${b} aria-pressed=${secili(grup).includes(b)} onClick=${() => yaz({ ...secim, [grup]: secili(grup).includes(b) ? secili(grup).filter(x => x !== b) : [...secili(grup), b] })}>${b}</button>`)}</div>
     <${Alan} ad="Diğer yerler (virgülle ayırın)"><input type="text" value=${diger} onChange=${e => { setDiger(e.target.value); depo.yaz('ariza_qr_diger', e.target.value); }} placeholder="Kütüphane, Konferans Salonu" /><//>
+    <div className="a4-sec"><div><b id="qr-sirada">Bir sıraya kaç etiket?</b><div className="sirada" role="group" aria-labelledby="qr-sirada">${[1, 2, 3, 4, 5].map(n => html`<button type="button" key=${n} aria-pressed=${sirada === n} onClick=${() => { setSirada(n); depo.yaz('ariza_qr_sirada', String(n)); }}>${n}</button>`)}</div>
+      <p><b>${cm(olcu.en)} x ${cm(olcu.boy)} cm</b><br />bir etiketin boyu</p><p><b>${olcu.sayfada} etiket</b><br />bir A4 kâğıtta</p>${yerler.length > 0 && html`<p><b>${sayfa} sayfa</b><br />seçtiğiniz ${yerler.length} yer için</p>`}</div>
+      <div className="a4" aria-hidden="true" style=${{ gridTemplateColumns: 'repeat(' + sirada + ', 1fr)' }}>${Array.from({ length: olcu.sayfada }, (_, i) => (i < (yerler.length || olcu.sayfada) && resimler[tasarim] ? html`<img key=${i} src=${resimler[tasarim]} alt="" />` : html`<i key=${i}></i>`))}</div></div>
+    ${sirada >= 4 && html`<p className="kucuk soluk">Bu boyda kod küçüktür, telefonu yaklaştırmak gerekir. Kapı için 1, 2 veya 3 daha rahat okunur.</p>`}
     <button type="button" className="dugme ana tam" disabled=${!yerler.length || mesgul} onClick=${yap}>${mesgul || (yerler.length ? yerler.length + ' etiketi PDF indir' : 'Önce şube seçin')}</button></div>`;
 }
 function CopAyar({ cop, geriAl }) {
